@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1726">
+<title>Job Checklist</title>
+<link rel="icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<link rel="stylesheet" href="../../base.css">
+<style>
+.item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:22px}
+.item:last-child{border-bottom:0}
+.item input[type=checkbox]{width:34px;height:34px;flex:0 0 auto;accent-color:var(--ok)}
+.item span{flex:1}
+.item.done span{text-decoration:line-through;color:var(--muted)}
+.item button{width:auto;margin:0;padding:8px 12px;font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html">‹ All apps</a>
+  <h1>🔨 Job Checklist</h1>
+  <div class="card">
+    <label for="job">Job</label>
+    <div class="row">
+      <select id="job"></select>
+    </div>
+    <div class="row">
+      <input id="newjob" placeholder="New job name" autocomplete="off">
+      <button id="addjob" class="secondary" style="flex:0 0 auto;width:auto;padding:14px 18px">Add job</button>
+    </div>
+  </div>
+  <div class="card">
+    <label for="task">New task</label>
+    <div class="row">
+      <input id="task" placeholder="e.g. Cut studs" autocomplete="off">
+      <button id="addtask" style="flex:0 0 auto;width:auto;padding:14px 18px">Add</button>
+    </div>
+    <div id="items"></div>
+    <p class="status" id="prog"></p>
+  </div>
+  <button id="deljob" class="danger">Delete this job</button>
+</div>
+<script src="../../store.js"></script>
+<script>
+const KEY = 'bryan.jobs.v1';
+let jobs = Store.get(KEY, []);
+let current = Store.get(KEY + '.current', null);
+const $ = id => document.getElementById(id);
+function save() { Store.set(KEY, jobs); Store.set(KEY + '.current', current); }
+function cur() { return jobs.find(j => j.id === current); }
+function renderJobs() {
+  const sel = $('job'); sel.innerHTML = '';
+  if (!jobs.length) { const o = document.createElement('option'); o.textContent = 'No jobs yet'; sel.append(o); sel.disabled = true; return; }
+  sel.disabled = false;
+  if (!cur()) current = jobs[0].id;
+  jobs.forEach(j => { const o = document.createElement('option'); o.value = j.id; o.textContent = j.name; if (j.id === current) o.selected = true; sel.append(o); });
+}
+function renderItems() {
+  const box = $('items'); box.innerHTML = '';
+  const j = cur();
+  if (!j) { $('prog').textContent = 'Add a job first.'; return; }
+  j.tasks.forEach(t => {
+    const r = document.createElement('div'); r.className = 'item' + (t.done ? ' done' : '');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.done;
+    cb.onchange = () => { t.done = cb.checked; save(); renderItems(); };
+    const s = document.createElement('span'); s.textContent = t.text;
+    const x = document.createElement('button'); x.className = 'danger'; x.textContent = '✕';
+    x.onclick = () => { j.tasks = j.tasks.filter(y => y.id !== t.id); save(); renderItems(); };
+    r.append(cb, s, x); box.append(r);
+  });
+  const done = j.tasks.filter(t => t.done).length;
+  $('prog').textContent = done + ' of ' + j.tasks.length + ' done.';
+}
+$('job').onchange = e => { current = e.target.value; save(); renderItems(); };
+$('addjob').onclick = () => {
+  const name = $('newjob').value.trim(); if (!name) return;
+  const j = { id: Store.uid(), name, tasks: [] }; jobs.push(j); current = j.id; $('newjob').value = '';
+  save(); renderJobs(); renderItems();
+};
+function addTask() {
+  const j = cur(); const text = $('task').value.trim();
+  if (!j) { alert('Add a job first.'); return; }
+  if (!text) return;
+  j.tasks.push({ id: Store.uid(), text, done: false }); $('task').value = ''; save(); renderItems();
+}
+$('addtask').onclick = addTask;
+$('task').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+$('deljob').onclick = () => {
+  const j = cur(); if (!j) return;
+  if (confirm('Delete job "' + j.name + '" and its tasks?')) { jobs = jobs.filter(x => x.id !== j.id); current = jobs.length ? jobs[0].id : null; save(); renderJobs(); renderItems(); }
+};
+renderJobs(); renderItems();
+</script>
+</body>
+</html>

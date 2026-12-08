@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1726">
+<title>Notes</title>
+<link rel="icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<link rel="stylesheet" href="../../base.css">
+<style>
+.note .title{font-size:22px;font-weight:700}
+.note .body{white-space:pre-wrap;margin:6px 0}
+.note .when{font-size:15px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html">‹ All apps</a>
+  <h1>📝 Notes</h1>
+  <div class="card">
+    <label for="t">Title</label>
+    <input id="t" placeholder="Title" autocomplete="off">
+    <label for="b">Note</label>
+    <textarea id="b" placeholder="Write here"></textarea>
+    <button id="save">Save note</button>
+  </div>
+  <div id="list"></div>
+  <p class="status" id="count"></p>
+</div>
+<script src="../../store.js"></script>
+<script>
+const KEY = 'bryan.notes.v1';
+let notes = Store.get(KEY, []);
+const $ = id => document.getElementById(id);
+function render() {
+  const list = $('list'); list.innerHTML = '';
+  notes.slice().sort((a,b)=>b.updated-a.updated).forEach(n => {
+    const d = document.createElement('div'); d.className = 'card note';
+    const t = document.createElement('div'); t.className = 'title'; t.textContent = n.title || '(no title)';
+    const b = document.createElement('div'); b.className = 'body'; b.textContent = n.body;
+    const w = document.createElement('div'); w.className = 'when'; w.textContent = new Date(n.updated).toLocaleString();
+    const del = document.createElement('button'); del.className = 'small danger'; del.textContent = 'Delete';
+    del.onclick = () => { if (confirm('Delete this note?')) { notes = notes.filter(x => x.id !== n.id); Store.set(KEY, notes); render(); } };
+    const ed = document.createElement('button'); ed.className = 'small secondary'; ed.textContent = 'Edit';
+    ed.onclick = () => { $('t').value = n.title; $('b').value = n.body; $('save').dataset.edit = n.id; $('save').textContent = 'Update note'; window.scrollTo(0,0); };
+    d.append(t, b, w, ed, del); list.append(d);
+  });
+  $('count').textContent = notes.length + (notes.length === 1 ? ' note' : ' notes') + ' saved on this phone.';
+}
+$('save').onclick = () => {
+  const title = $('t').value.trim(), body = $('b').value.trim();
+  if (!title && !body) return;
+  const id = $('save').dataset.edit;
+  if (id) { const n = notes.find(x => x.id === id); if (n) { n.title = title; n.body = body; n.updated = Date.now(); } delete $('save').dataset.edit; $('save').textContent = 'Save note'; }
+  else notes.push({ id: Store.uid(), title, body, updated: Date.now() });
+  Store.set(KEY, notes); $('t').value = ''; $('b').value = ''; render();
+};
+render();
+</script>
+</body>
+</html>

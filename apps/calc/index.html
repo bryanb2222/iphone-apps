@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1726">
+<title>Feet-Inch Calc</title>
+<link rel="icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<link rel="stylesheet" href="../../base.css">
+<style>
+.meas{display:flex;gap:8px}
+.meas>div{flex:1}
+.meas .u{font-size:15px;color:var(--muted);text-align:center;margin-top:4px}
+.ops{display:flex;gap:10px}
+.ops button{margin-top:12px}
+.ops button.on{outline:4px solid #fff}
+.result{font-size:38px;font-weight:800;text-align:center;padding:12px 0}
+.result small{display:block;font-size:18px;font-weight:500;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html">‹ All apps</a>
+  <h1>📐 Feet-Inch Calc</h1>
+
+  <div class="card">
+    <label>First measurement</label>
+    <div class="meas">
+      <div><input id="f1" type="number" inputmode="decimal" placeholder="0"><div class="u">feet</div></div>
+      <div><input id="i1" type="number" inputmode="decimal" placeholder="0"><div class="u">inches</div></div>
+      <div><select id="n1"><option value="0">0</option><option value="1">1/16</option><option value="2">1/8</option><option value="3">3/16</option><option value="4">1/4</option><option value="5">5/16</option><option value="6">3/8</option><option value="7">7/16</option><option value="8">1/2</option><option value="9">9/16</option><option value="10">5/8</option><option value="11">11/16</option><option value="12">3/4</option><option value="13">13/16</option><option value="14">7/8</option><option value="15">15/16</option></select><div class="u">fraction</div></div>
+    </div>
+    <div class="ops">
+      <button id="plus" class="on">+</button>
+      <button id="minus" class="secondary">−</button>
+    </div>
+    <label>Second measurement</label>
+    <div class="meas">
+      <div><input id="f2" type="number" inputmode="decimal" placeholder="0"><div class="u">feet</div></div>
+      <div><input id="i2" type="number" inputmode="decimal" placeholder="0"><div class="u">inches</div></div>
+      <div><select id="n2"><option value="0">0</option><option value="1">1/16</option><option value="2">1/8</option><option value="3">3/16</option><option value="4">1/4</option><option value="5">5/16</option><option value="6">3/8</option><option value="7">7/16</option><option value="8">1/2</option><option value="9">9/16</option><option value="10">5/8</option><option value="11">11/16</option><option value="12">3/4</option><option value="13">13/16</option><option value="14">7/8</option><option value="15">15/16</option></select><div class="u">fraction</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="result" id="res">—</div>
+    <button id="clear" class="secondary">Clear</button>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let op = '+';
+function sixteenths(p) {
+  const f = parseFloat($(('f'+p)).value) || 0;
+  const i = parseFloat($(('i'+p)).value) || 0;
+  const n = parseInt($(('n'+p)).value, 10) || 0;
+  return Math.round(f * 12 * 16 + i * 16 + n);
+}
+function gcd(a,b){return b ? gcd(b, a % b) : a;}
+function fmt(s) {
+  const neg = s < 0; s = Math.abs(s);
+  const ft = Math.floor(s / 192);
+  const rem = s - ft * 192;
+  const inch = Math.floor(rem / 16);
+  let num = rem - inch * 16;
+  let frac = '';
+  if (num) { const g = gcd(num, 16); frac = ' ' + (num / g) + '/' + (16 / g); }
+  const parts = [];
+  if (ft) parts.push(ft + ' ft');
+  if (inch || frac || !ft) parts.push(inch + frac + ' in');
+  return (neg ? '−' : '') + parts.join(' ');
+}
+function calc() {
+  const a = sixteenths(1), b = sixteenths(2);
+  const r = op === '+' ? a + b : a - b;
+  const inches = r / 16;
+  $('res').innerHTML = fmt(r) + '<small>' + (Math.round(inches * 1000) / 1000) + ' in total · ' + (Math.round(inches / 12 * 1000) / 1000) + ' ft</small>';
+}
+['f1','i1','n1','f2','i2','n2'].forEach(id => { $(id).addEventListener('input', calc); $(id).addEventListener('change', calc); });
+$('plus').onclick = () => { op = '+'; $('plus').className = 'on'; $('minus').className = 'secondary'; calc(); };
+$('minus').onclick = () => { op = '-'; $('minus').className = 'on'; $('plus').className = 'secondary'; calc(); };
+$('clear').onclick = () => { ['f1','i1','f2','i2'].forEach(id => $(id).value = ''); $('n1').value = '0'; $('n2').value = '0'; $('res').textContent = '—'; };
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bryan Apps">
+<meta name="theme-color" content="#0f1726">
+<title>Bryan's Apps</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="stylesheet" href="base.css">
+<style>
+.tile{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.tile .ico{font-size:38px;width:56px;text-align:center}
+.tile .name{font-size:24px;font-weight:700}
+.tile .desc{font-size:17px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bryan's Apps</h1>
+  <p class="sub">Your own apps. Tap one to open.</p>
+
+  <a class="tile" href="apps/notes/index.html"><div class="ico">📝</div><div><div class="name">Notes</div><div class="desc">Quick notes, saved on phone</div></div></a>
+  <a class="tile" href="apps/jobs/index.html"><div class="ico">🔨</div><div><div class="name">Job Checklist</div><div class="desc">Tasks per job, check them off</div></div></a>
+  <a class="tile" href="apps/calc/index.html"><div class="ico">📐</div><div><div class="name">Feet-Inch Calc</div><div class="desc">Add and subtract feet and inches</div></div></a>
+
+  <div class="card">
+    <strong>Install on iPhone</strong>
+    <p class="muted" style="margin:6px 0 0">Safari → Share → Add to Home Screen → Add.</p>
+  </div>
+  <p class="status" id="offline"></p>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => {
+    document.getElementById('offline').textContent = 'Works offline after first open.';
+  }).catch(() => {}));
+}
+</script>
+</body>
+</html>
