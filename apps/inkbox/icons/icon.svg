@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0d0d0d"/>
+  <!-- geometric nib: hexagonal shield with faceted shoulders, ink-drop tip -->
+  <polygon points="256,104 352,160 352,268 256,408 160,268 160,160" fill="#f5f5f5"/>
+  <!-- facets -->
+  <polygon points="256,104 352,160 256,232" fill="#0d0d0d" opacity="0.18"/>
+  <polygon points="256,232 352,268 256,408" fill="#0d0d0d" opacity="0.10"/>
+  <!-- breather hole + slit -->
+  <circle cx="256" cy="250" r="17" fill="#0d0d0d"/>
+  <rect x="251" y="250" width="10" height="158" fill="#0d0d0d"/>
+</svg>
