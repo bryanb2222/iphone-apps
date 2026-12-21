@@ -15,11 +15,16 @@
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: #0d0d0d; color: #f5f5f5;
+  html, body { margin: 0; min-height: 100%; background: #0d0d0d; color: #f5f5f5;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
-  body { display: flex; align-items: center; justify-content: center;
-    padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
-  .card { width: 100%; max-width: 360px; text-align: center; padding: 36px 24px 28px;
+  body { display: flex; flex-direction: column; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .wrap { width: 100%; max-width: 420px; }
+  nav.tabs { display: flex; gap: 4px; padding: 4px; margin: 4px 0 20px; background: #161616; border: 1px solid #222; border-radius: 14px; }
+  nav.tabs button { flex: 1; min-height: 46px; border: 0; border-radius: 11px; background: transparent; color: #9a9a9a;
+    font: inherit; font-size: 17px; font-weight: 600; }
+  nav.tabs button[aria-selected="true"] { background: #f5f5f5; color: #0d0d0d; }
+  .card { width: 100%; text-align: center; padding: 36px 24px 28px;
     border: 1px solid #222; border-radius: 24px; background: #121212; }
   .card img { width: 112px; height: 112px; border-radius: 26px; display: block; margin: 0 auto 20px; }
   h1 { font-size: 28px; font-weight: 600; margin: 0 0 24px; letter-spacing: -0.01em; }
@@ -27,24 +32,167 @@
     font-size: 18px; font-weight: 600; text-decoration: none; }
   a.open:active { opacity: 0.8; }
   p.hint { margin: 20px 0 0; font-size: 14px; line-height: 1.4; color: #9a9a9a; }
-  body.standalone .card { display: none; }
+  body.standalone p.hint { display: none; }
+  [hidden] { display: none !important; }
+
+  /* Calculator */
+  .result { border: 1px solid #222; border-radius: 20px; background: #121212; padding: 20px 16px 16px; text-align: center; }
+  .primary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 10px; line-height: 1.1; }
+  .primary .in { font-size: 44px; font-weight: 700; color: #f5f5f5; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .primary .mm, .row .mm { font-size: 17px; font-weight: 500; color: #9a9a9a; font-variant-numeric: tabular-nums; }
+  .rows { margin-top: 16px; border-top: 1px solid #222; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 11px 2px; border-bottom: 1px solid #1c1c1c; }
+  .row .lbl { font-size: 14px; color: #9a9a9a; text-align: left; }
+  .row .val { display: flex; align-items: baseline; gap: 8px; }
+  .row .num { font-size: 20px; font-weight: 600; color: #f5f5f5; font-variant-numeric: tabular-nums; }
+  .row .mm { font-size: 14px; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .actions button { flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid #2a2a2a; background: #1a1a1a; color: #f5f5f5;
+    font: inherit; font-size: 16px; font-weight: 600; }
+  .actions button.copy { background: #f5f5f5; color: #0d0d0d; border-color: #f5f5f5; }
+  .actions button:active, .frac button:active { opacity: 0.75; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 12px; }
+  .fields label { display: block; font-size: 14px; color: #9a9a9a; margin: 0 0 6px 4px; text-align: left; }
+  .fields input { width: 100%; min-height: 60px; padding: 8px 14px; border-radius: 14px; border: 1px solid #2a2a2a;
+    background: #161616; color: #f5f5f5; font: inherit; font-size: 28px; font-weight: 600; text-align: center; outline: none; }
+  .fields input:focus { border-color: #666; }
+  .frac-lbl { font-size: 14px; color: #9a9a9a; margin: 4px 0 8px 4px; text-align: left; }
+  .frac { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .frac button { min-height: 48px; border-radius: 12px; border: 1px solid #2a2a2a; background: #161616; color: #e6e6e6;
+    font: inherit; font-size: 17px; font-weight: 600; padding: 0; }
+  .frac button[aria-pressed="true"] { background: #f5f5f5; color: #0d0d0d; border-color: #f5f5f5; }
 </style>
 </head>
 <body>
-  <main class="card">
-    <img src="./icons/icon-512.png" alt="Inkbox" width="112" height="112">
-    <h1>Inkbox</h1>
-    <a class="open" href="https://inkbox.ai">Open Inkbox</a>
-    <p class="hint">To install: tap Share, then &ldquo;Add to Home Screen&rdquo;.</p>
-  </main>
+  <div class="wrap">
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-inkbox" aria-controls="view-inkbox" aria-selected="true">Inkbox</button>
+      <button type="button" role="tab" id="tab-calc" aria-controls="view-calc" aria-selected="false">Calculator</button>
+    </nav>
+
+    <main class="card" id="view-inkbox" role="tabpanel" aria-labelledby="tab-inkbox">
+      <img src="./icons/icon-512.png" alt="Inkbox" width="112" height="112">
+      <h1>Inkbox</h1>
+      <a class="open" href="https://inkbox.ai">Open Inkbox</a>
+      <p class="hint">To install: tap Share, then &ldquo;Add to Home Screen&rdquo;.</p>
+    </main>
+
+    <section id="view-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+      <div class="result" aria-live="polite">
+        <div class="primary"><span class="in" id="r-primary">0&quot;</span><span class="mm" id="r-primary-mm">&middot; 0 mm</span></div>
+        <div class="rows">
+          <div class="row"><span class="lbl">Total inches</span><span class="val"><span class="num" id="r-dec">0 in</span><span class="mm" id="r-dec-mm">&middot; 0 mm</span></span></div>
+          <div class="row"><span class="lbl">Decimal feet</span><span class="val"><span class="num" id="r-ft">0 ft</span></span></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="copy" id="btn-copy">Copy</button>
+          <button type="button" id="btn-clear">Clear</button>
+        </div>
+      </div>
+
+      <div class="fields">
+        <div><label for="in-ft">Feet</label><input id="in-ft" type="text" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></div>
+        <div><label for="in-in">Inches</label><input id="in-in" type="text" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></div>
+      </div>
+
+      <div class="frac-lbl">Fraction (inches)</div>
+      <div class="frac" id="frac" role="group" aria-label="Fraction"></div>
+    </section>
+  </div>
+
   <script>
-    (function () {
-      var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-      if (standalone) {
-        document.body.classList.add('standalone');
-        window.location.replace('https://inkbox.ai');
+  (function () {
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (standalone) document.body.classList.add('standalone');
+
+    // ---- Feet-Inch Calculator math (inches lead, mm = inches * 25.4 exactly) ----
+    function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0; }
+    function trim(n, d) { return String(parseFloat(n.toFixed(d))); }
+    function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+    function fmtMm(totalIn) { return trim(totalIn * 25.4, 4) + ' mm'; }
+    function fmtFracInches(totalIn) {
+      var neg = totalIn < 0 ? '-' : '';
+      var a = Math.abs(totalIn);
+      var s = Math.round(a * 16);
+      if (Math.abs(a * 16 - s) > 1e-6) return neg + trim(a, 4) + '"';
+      var whole = Math.floor(s / 16), rem = s % 16;
+      if (rem === 0) return neg + whole + '"';
+      var g = gcd(rem, 16), f = (rem / g) + '/' + (16 / g);
+      return neg + (whole ? whole + '-' + f : f) + '"';
+    }
+    function compute(feet, inches, frac) {
+      var total = num(feet) * 12 + num(inches) + (frac || 0);
+      return {
+        totalIn: total,
+        primary: fmtFracInches(total),
+        mm: fmtMm(total),
+        decimalIn: trim(total, 4) + ' in',
+        decimalFt: trim(total / 12, 4) + ' ft'
+      };
+    }
+    window.FeetInchCalc = { compute: compute };
+
+    // ---- UI ----
+    var $ = function (id) { return document.getElementById(id); };
+    var ftEl = $('in-ft'), inEl = $('in-in'), fracBox = $('frac');
+    var frac = 0, last = compute(0, 0, 0);
+    var FRACS = []; for (var i = 0; i < 16; i++) FRACS.push(i);
+    FRACS.forEach(function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.n = String(n);
+      b.textContent = n === 0 ? '0' : (function () { var g = gcd(n, 16); return (n / g) + '/' + (16 / g); })();
+      b.setAttribute('aria-pressed', n === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () { frac = n / 16; syncFrac(); update(); });
+      fracBox.appendChild(b);
+    });
+    function syncFrac() {
+      Array.prototype.forEach.call(fracBox.children, function (b) {
+        b.setAttribute('aria-pressed', Number(b.dataset.n) / 16 === frac ? 'true' : 'false');
+      });
+    }
+    function update() {
+      last = compute(ftEl.value, inEl.value, frac);
+      $('r-primary').textContent = last.primary;
+      $('r-primary-mm').innerHTML = '&middot; ' + last.mm;
+      $('r-dec').textContent = last.decimalIn;
+      $('r-dec-mm').innerHTML = '&middot; ' + last.mm;
+      $('r-ft').textContent = last.decimalFt;
+    }
+    ftEl.addEventListener('input', update);
+    inEl.addEventListener('input', update);
+    $('btn-clear').addEventListener('click', function () { ftEl.value = ''; inEl.value = ''; frac = 0; syncFrac(); update(); });
+    $('btn-copy').addEventListener('click', function () {
+      var text = last.primary + ' \u00b7 ' + last.mm + '\n' + last.decimalIn + ' \u00b7 ' + last.mm + '\n' + last.decimalFt;
+      var btn = $('btn-copy');
+      function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1200); }
+      function fallback() {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
       }
-    })();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+
+    // ---- Tabs ----
+    function show(which) {
+      var calc = which === 'calc';
+      $('view-calc').hidden = !calc;
+      $('view-inkbox').hidden = calc;
+      $('tab-calc').setAttribute('aria-selected', calc ? 'true' : 'false');
+      $('tab-inkbox').setAttribute('aria-selected', calc ? 'false' : 'true');
+      try { localStorage.setItem('inkbox-tab', which); } catch (e) {}
+    }
+    $('tab-inkbox').addEventListener('click', function () { show('inkbox'); });
+    $('tab-calc').addEventListener('click', function () { show('calc'); });
+    var saved = null; try { saved = localStorage.getItem('inkbox-tab'); } catch (e) {}
+    if (location.hash === '#calc' || saved === 'calc') show('calc');
+    update();
+  })();
+  </script>
+  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
