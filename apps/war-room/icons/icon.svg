@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0d0d0d"/>
+  <!-- geometric constellation: lines linking nodes, kept inside the maskable safe zone -->
+  <g stroke="#f5f5f5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9">
+    <polyline points="150,176 236,128 344,168"/>
+    <polyline points="150,176 206,272 308,300"/>
+    <polyline points="344,168 308,300 372,372"/>
+    <polyline points="206,272 164,360"/>
+    <line x1="308" y1="300" x2="372" y2="372"/>
+  </g>
+  <g fill="#f5f5f5">
+    <circle cx="150" cy="176" r="17"/>
+    <circle cx="236" cy="128" r="14"/>
+    <circle cx="344" cy="168" r="17"/>
+    <circle cx="206" cy="272" r="14"/>
+    <circle cx="308" cy="300" r="20"/>
+    <circle cx="164" cy="360" r="14"/>
+    <circle cx="372" cy="372" r="17"/>
+  </g>
+</svg>
