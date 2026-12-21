@@ -20,3 +20,7 @@ Home-screen web apps (PWA) for Bryan's iPhone. No App Store, no Mac.
 3. Add its path to `FILES` in `sw.js` and bump `CACHE` (e.g. `bryan-apps-v2`).
 
 All links are relative, so the site works under the `/iphone-apps/` subpath.
+
+## Copyright
+
+Copyright © 2026 Bryan Bucholz. All rights reserved. All intellectual property in this repository belongs strictly to Bryan Bucholz; no license is granted to copy, modify, or redistribute.
