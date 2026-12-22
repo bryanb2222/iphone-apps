@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Simple CyberChef">
+<meta name="theme-color" content="#0f1726">
+<link rel="icon" href="../../favicon.ico">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<link rel="stylesheet" href="../../base.css">
+<title>Simple CyberChef</title>
+<!-- Single self-contained file: no CDN, no network calls. Styling copied from iphone-apps/base.css -->
+<style>
+:root{--bg:#0f1726;--card:#1b2740;--text:#f4f6fa;--muted:#b8c2d6;--accent:#f08c1e;--ok:#3fbf6f;--danger:#e0524d;--line:#2c3b5c}
+[hidden]{display:none !important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:20px;line-height:1.5;letter-spacing:.2px;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:8px 0 4px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:17px;margin:0 0 16px}
+a{color:var(--accent)}
+.back{display:inline-block;font-size:20px;padding:12px 0;text-decoration:none;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea,select{width:100%;font-size:20px;padding:14px;border-radius:12px;border:2px solid var(--line);background:#0c1322;color:var(--text)}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+button,.btn{display:block;width:100%;font-size:22px;font-weight:700;padding:16px;border-radius:14px;border:0;background:var(--accent);color:#111;margin-top:12px;cursor:pointer;min-height:56px}
+button.secondary{background:#2c3b5c;color:var(--text)}
+button.danger{background:var(--danger);color:#fff}
+button.small{width:auto;display:inline-block;font-size:18px;padding:10px 14px;margin:0 6px 0 0}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.muted{color:var(--muted)}
+.status{font-size:16px;color:var(--muted);margin-top:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.tabs button{margin:0;font-size:19px;padding:14px 8px;background:#2c3b5c;color:var(--text);border:2px solid var(--line)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
+.hint{font-size:18px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chips button{width:auto;display:inline-block;margin:0;font-size:18px;padding:12px 16px;min-height:48px;background:#0c1322;color:var(--text);border:2px solid var(--line)}
+.chips button[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tools button{width:auto;flex:1 1 22%;display:inline-block;margin:0;font-size:18px;padding:12px 8px;min-height:48px;background:#2c3b5c;color:var(--text)}
+.out{white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:19px;line-height:1.7;letter-spacing:1px;background:#0c1322;border:2px solid var(--line);border-radius:12px;padding:12px;min-height:60px;margin-top:8px}
+.msg{font-size:17px;margin-top:8px;min-height:24px}
+.msg.ok{color:var(--ok)} .msg.err{color:var(--danger)}
+.panel[hidden]{display:none}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;font-size:19px}
+.kv b{font-weight:700}
+ul.found{list-style:none;padding:0;margin:8px 0 0}
+ul.found li{word-break:break-all;padding:8px 0;border-bottom:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px}
+input[type=file]{padding:12px;font-size:17px}
+.pwrow{display:flex;gap:8px;align-items:stretch}
+.pwrow input{flex:1}
+.pwrow button{width:auto;margin:0;font-size:17px;padding:10px 14px;background:#2c3b5c;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html">‹ All apps</a>
+  <h1>🔐 Simple CyberChef</h1>
+  <p class="sub">Lock, unlock, convert, check. Works offline. Nothing leaves this phone.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-lock" aria-selected="true" aria-controls="p-lock">🔒 Lock / Unlock</button>
+    <button role="tab" id="tab-code" aria-selected="false" aria-controls="p-code">🔤 Encode / Decode</button>
+    <button role="tab" id="tab-hash" aria-selected="false" aria-controls="p-hash">🧾 Hash / Check</button>
+    <button role="tab" id="tab-look" aria-selected="false" aria-controls="p-look">🔍 Inspect / Clean</button>
+  </div>
+
+  <section class="panel" id="p-lock" role="tabpanel">
+    <div class="card">
+      <p class="hint">Lock scrambles your message with a password. Only someone with the same password can Unlock it.</p>
+      <label for="lock-in">Your text</label>
+      <textarea id="lock-in" placeholder="Type or paste here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="tools">
+        <button class="paste" data-target="lock-in">Paste</button>
+        <button data-clear="lock-in,lock-pass,lock-out">Clear</button>
+        <button id="lock-swap">Swap</button>
+      </div>
+      <label for="lock-pass">Password</label>
+      <div class="pwrow">
+        <input id="lock-pass" type="password" placeholder="Password" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button id="lock-eye" type="button">Show</button>
+      </div>
+      <div class="row">
+        <button id="btn-lock">🔒 Lock</button>
+        <button id="btn-unlock" class="secondary">🔓 Unlock</button>
+      </div>
+      <p class="msg" id="lock-msg"></p>
+      <label>Result</label>
+      <div class="out" id="lock-out"></div>
+      <div class="tools"><button class="copy" data-source="lock-out">Copy result</button></div>
+      <p class="status">Locked text starts with U0ND. Keep your password safe: nobody can recover it for you. Uses AES-256-GCM with PBKDF2 (600,000 rounds).</p>
+    </div>
+  </section>
+
+  <section class="panel" id="p-code" role="tabpanel" hidden>
+    <div class="card">
+      <p class="hint">Changes how text is written, like Morse for radio. This is NOT secret: anyone can turn it back.</p>
+      <div class="chips" id="code-kinds">
+        <button data-kind="base64" aria-pressed="true">Base64</button>
+        <button data-kind="hex" aria-pressed="false">Hex</button>
+        <button data-kind="binary" aria-pressed="false">Binary</button>
+        <button data-kind="url" aria-pressed="false">URL</button>
+        <button data-kind="morse" aria-pressed="false">Morse</button>
+      </div>
+      <label for="code-in">Your text</label>
+      <textarea id="code-in" placeholder="Type or paste here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="tools">
+        <button class="paste" data-target="code-in">Paste</button>
+        <button data-clear="code-in,code-out">Clear</button>
+        <button id="code-swap">Swap</button>
+      </div>
+      <div class="row">
+        <button id="btn-encode">Encode ▶</button>
+        <button id="btn-decode" class="secondary">◀ Decode</button>
+      </div>
+      <p class="msg" id="code-msg"></p>
+      <label>Result</label>
+      <div class="out" id="code-out"></div>
+      <div class="tools">
+        <button class="copy" data-source="code-out">Copy result</button>
+        <button id="morse-play" hidden>▶ Play Morse</button>
+        <button id="morse-stop" hidden>■ Stop</button>
+      </div>
+      <p class="status" id="morse-help" hidden>Morse: letters split by spaces, words split by " / ". Example: ... --- ... / .... . .-.. .--.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="p-hash" role="tabpanel" hidden>
+    <div class="card">
+      <p class="hint">Makes a fingerprint of text or a file. Change even one letter and the fingerprint changes. Use it to check a download is the real one.</p>
+      <label for="hash-in">Text</label>
+      <textarea id="hash-in" placeholder="Type or paste text" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="tools">
+        <button class="paste" data-target="hash-in">Paste</button>
+        <button data-clear="hash-in,hash-file,hash-expected">Clear</button>
+      </div>
+      <label for="hash-file">Or pick a file</label>
+      <input type="file" id="hash-file">
+      <p class="status" id="hash-fileinfo"></p>
+      <label for="hash-expected">Expected fingerprint (optional)</label>
+      <input id="hash-expected" placeholder="Paste the SHA-256 from the download page" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="msg" id="hash-msg"></p>
+      <div id="hash-results"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-look" role="tabpanel" hidden>
+    <div class="card">
+      <p class="hint">Pulls every link, IP address, or email out of messy text, and counts or shows the raw bytes.</p>
+      <label for="look-in">Messy text</label>
+      <textarea id="look-in" placeholder="Paste messy text here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="tools">
+        <button class="paste" data-target="look-in">Paste</button>
+        <button data-clear="look-in">Clear</button>
+      </div>
+      <div class="chips" id="look-kinds" style="margin-top:12px">
+        <button data-kind="urls" aria-pressed="false">Links</button>
+        <button data-kind="ips" aria-pressed="false">IP addresses</button>
+        <button data-kind="emails" aria-pressed="false">Emails</button>
+        <button data-kind="counts" aria-pressed="false">Counts</button>
+        <button data-kind="hexdump" aria-pressed="false">Hex dump</button>
+      </div>
+      <p class="msg" id="look-msg"></p>
+      <div id="look-out"></div>
+      <div class="tools"><button class="copy" data-source="look-copy">Copy result</button></div>
+      <textarea id="look-copy" hidden readonly></textarea>
+    </div>
+  </section>
+
+  <p class="status">Simple CyberChef · works offline · a simpler take on GCHQ CyberChef.</p>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+// ===================== CORE (pure functions, also tested in Node) =====================
+const Core = {};
+const te = new TextEncoder();
+const td = new TextDecoder('utf-8', { fatal: false });
+
+Core.bytesToB64 = function (bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x2000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x2000));
+  return btoa(s);
+};
+Core.b64ToBytes = function (b64) {
+  let s = b64.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s) || s.length % 4 === 1) throw new Error('Not valid Base64');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+};
+Core.bytesToHex = function (bytes, sep) {
+  const a = [];
+  for (const b of bytes) a.push(b.toString(16).padStart(2, '0'));
+  return a.join(sep || '');
+};
+Core.hexToBytes = function (hex) {
+  const s = hex.replace(/0x/gi, '').replace(/[\s:,-]/g, '');
+  if (!s.length || s.length % 2 || !/^[0-9a-f]+$/i.test(s)) throw new Error('Not valid Hex (needs pairs like 48 69)');
+  const out = new Uint8Array(s.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(s.substr(i * 2, 2), 16);
+  return out;
+};
+Core.bytesToBinary = function (bytes) {
+  const a = [];
+  for (const b of bytes) a.push(b.toString(2).padStart(8, '0'));
+  return a.join(' ');
+};
+Core.binaryToBytes = function (bin) {
+  const groups = bin.trim().split(/[^01]+/).filter(Boolean);
+  let bits = groups.join('');
+  if (!bits.length || /[^01\s,;:_-]/.test(bin)) throw new Error('Not valid Binary (only 0 and 1)');
+  if (groups.length === 1 && bits.length % 8) bits = bits.padStart(Math.ceil(bits.length / 8) * 8, '0');
+  if (bits.length % 8) throw new Error('Binary length must be a multiple of 8');
+  const out = new Uint8Array(bits.length / 8);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(bits.substr(i * 8, 8), 2);
+  return out;
+};
+
+const MORSE = {
+  A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',
+  N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+  '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+  '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.', '!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-',
+  '&':'.-...',':':'---...',';':'-.-.-.','=':'-...-','+':'.-.-.', '-':'-....-','_':'..--.-','"':'.-..-.',
+  '$':'...-..-','@':'.--.-.'
+};
+const MORSE_REV = {};
+for (const k in MORSE) MORSE_REV[MORSE[k]] = k.trim();
+Core.MORSE = MORSE;
+
+Core.morseEncode = function (text) {
+  const words = text.toUpperCase().trim().split(/\s+/).filter(Boolean);
+  return words.map(w => Array.from(w).map(ch => MORSE[ch] ? MORSE[ch].trim() : '').filter(Boolean).join(' ')).filter(Boolean).join(' / ');
+};
+Core.morseDecode = function (code) {
+  const s = code.replace(/[·•]/g, '.').replace(/[–—−_]/g, '-').replace(/\|/g, '/').trim();
+  if (!s) return '';
+  if (/[^.\-\/\s]/.test(s)) throw new Error('Morse uses only dots (.), dashes (-) and / between words');
+  return s.split(/\s*\/\s*|\s{3,}/).map(word =>
+    word.trim().split(/\s+/).filter(Boolean).map(sym => MORSE_REV[sym] || '\uFFFD').join('')
+  ).join(' ');
+};
+
+Core.encode = function (kind, text) {
+  const bytes = te.encode(text);
+  switch (kind) {
+    case 'base64': return Core.bytesToB64(bytes);
+    case 'hex': return Core.bytesToHex(bytes, ' ');
+    case 'binary': return Core.bytesToBinary(bytes);
+    case 'url': return encodeURIComponent(text);
+    case 'morse': return Core.morseEncode(text);
+  }
+  throw new Error('Unknown type');
+};
+Core.decode = function (kind, text) {
+  switch (kind) {
+    case 'base64': return td.decode(Core.b64ToBytes(text));
+    case 'hex': return td.decode(Core.hexToBytes(text));
+    case 'binary': return td.decode(Core.binaryToBytes(text));
+    case 'url': try { return decodeURIComponent(text.replace(/\+/g, '%20')); } catch (e) { throw new Error('Not valid URL encoding'); }
+    case 'morse': return Core.morseDecode(text);
+  }
+  throw new Error('Unknown type');
+};
+
+// ---- Lock / Unlock: PBKDF2-SHA256 -> AES-256-GCM, random 16-byte salt + 12-byte IV ----
+Core.KDF_ITER = 600000;
+const MAGIC = [0x53, 0x43, 0x43, 0x31]; // "SCC1"
+async function deriveKey(pass, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+Core.lock = async function (plain, pass, iter) {
+  iter = iter || Core.KDF_ITER;
+  if (!pass) throw new Error('Enter a password first');
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pass, salt, iter);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, te.encode(plain)));
+  const out = new Uint8Array(4 + 4 + 16 + 12 + ct.length);
+  out.set(MAGIC, 0);
+  new DataView(out.buffer).setUint32(4, iter, false);
+  out.set(salt, 8); out.set(iv, 24); out.set(ct, 36);
+  return Core.bytesToB64(out);
+};
+Core.unlock = async function (blob, pass) {
+  if (!pass) throw new Error('Enter a password first');
+  let data;
+  try { data = Core.b64ToBytes(blob); } catch (e) { throw new Error('This is not locked text (it should start with U0ND)'); }
+  if (data.length < 36 + 16 || data[0] !== MAGIC[0] || data[1] !== MAGIC[1] || data[2] !== MAGIC[2] || data[3] !== MAGIC[3])
+    throw new Error('This is not Simple CyberChef locked text');
+  const iter = new DataView(data.buffer, data.byteOffset).getUint32(4, false);
+  if (iter < 1000 || iter > 10000000) throw new Error('Locked text is damaged');
+  const key = await deriveKey(pass, data.subarray(8, 24), iter);
+  try {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(24, 36) }, key, data.subarray(36));
+    return td.decode(new Uint8Array(pt));
+  } catch (e) { throw new Error('Wrong password, or the locked text was changed'); }
+};
+
+// ---- Hash ----
+Core.hashBytes = async function (alg, buf) {
+  return Core.bytesToHex(new Uint8Array(await crypto.subtle.digest(alg, buf)));
+};
+Core.ALGOS = ['SHA-256', 'SHA-512', 'SHA-1'];
+
+// ---- Extractors ----
+Core.extractUrls = function (text) {
+  const re = /\b(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"'\x60]+/gi;
+  const out = [];
+  for (const m of text.match(re) || []) {
+    const u = m.replace(/[)\].,;:!?]+$/, '');
+    if (!out.includes(u)) out.push(u);
+  }
+  return out;
+};
+Core.extractIps = function (text) {
+  const v4 = /\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b/g;
+  const v6 = /(?<![\w:.])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:]|\.\d)/gi;
+  const out = [];
+  for (const m of text.match(v4) || []) if (!out.includes(m)) out.push(m);
+  for (const m of text.match(v6) || []) {
+    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(m)) continue;
+    if (!/[a-f]/i.test(m) && !m.includes('::') && (m.match(/:/g) || []).length !== 7) continue;
+    if (!out.includes(m)) out.push(m);
+  }
+  return out;
+};
+Core.extractEmails = function (text) {
+  const re = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+  const out = [];
+  for (const m of text.match(re) || []) if (!out.includes(m)) out.push(m);
+  return out;
+};
+Core.counts = function (text) {
+  const bytes = te.encode(text).length;
+  const chars = Array.from(text).length;
+  const words = (text.match(/\S+/g) || []).length;
+  const lines = text.length ? text.split(/\r\n|\r|\n/).length : 0;
+  return { chars: chars, words: words, lines: lines, bytes: bytes };
+};
+Core.hexDump = function (bytes, width) {
+  width = width || 8;
+  const lines = [];
+  for (let i = 0; i < bytes.length; i += width) {
+    const chunk = bytes.subarray(i, i + width);
+    const hex = Array.from(chunk).map(b => b.toString(16).padStart(2, '0')).join(' ').padEnd(width * 3 - 1, ' ');
+    const asc = Array.from(chunk).map(b => (b >= 32 && b < 127) ? String.fromCharCode(b) : '.').join('');
+    lines.push(i.toString(16).padStart(6, '0') + '  ' + hex + '  ' + asc);
+  }
+  return lines.join('\n');
+};
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = Core; return; }
+if (typeof window === 'undefined') return;
+
+// ===================== UI =====================
+const $ = id => document.getElementById(id);
+
+const TABS = ['lock', 'code', 'hash', 'look'];
+TABS.forEach(t => $('tab-' + t).onclick = () => {
+  TABS.forEach(o => { $('tab-' + o).setAttribute('aria-selected', o === t); $('p-' + o).hidden = o !== t; });
+  window.scrollTo(0, 0);
+});
+
+function setMsg(id, text, kind) { const el = $(id); el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+async function copyText(text, btn) {
+  if (!text) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+  if (!ok) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
+  }
+  const old = btn.textContent; btn.textContent = ok ? 'Copied ✓' : 'Long-press to copy'; setTimeout(() => btn.textContent = old, 1400);
+}
+document.querySelectorAll('button.copy').forEach(b => b.onclick = () => {
+  const src = $(b.dataset.source); copyText(src.tagName === 'TEXTAREA' ? src.value : src.textContent, b);
+});
+document.querySelectorAll('button.paste').forEach(b => b.onclick = async () => {
+  const t = $(b.dataset.target);
+  try { const v = await navigator.clipboard.readText(); if (v) { t.value = v; t.dispatchEvent(new Event('input')); } }
+  catch (e) { t.focus(); const old = b.textContent; b.textContent = 'Long-press → Paste'; setTimeout(() => b.textContent = old, 1800); }
+});
+document.querySelectorAll('button[data-clear]').forEach(b => b.onclick = () => {
+  const ids = b.dataset.clear.split(',');
+  ids.forEach(id => { const el = $(id); if (el) el.value = ''; });
+  if (ids.includes('lock-out')) { $('lock-out').textContent = ''; setMsg('lock-msg', ''); }
+  if (ids.includes('code-out')) { $('code-out').textContent = ''; setMsg('code-msg', ''); morseUI(false); }
+  if (ids.includes('hash-file')) { $('hash-fileinfo').textContent = ''; $('hash-results').innerHTML = ''; setMsg('hash-msg', ''); fileBuf = null; }
+  if (ids.includes('look-in')) { $('look-out').innerHTML = ''; $('look-copy').value = ''; setMsg('look-msg', ''); document.querySelectorAll('#look-kinds button').forEach(o => o.setAttribute('aria-pressed', 'false')); }
+});
+
+// ---- Lock / Unlock ----
+$('lock-eye').onclick = () => { const p = $('lock-pass'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('lock-eye').textContent = show ? 'Hide' : 'Show'; };
+$('btn-lock').onclick = async () => {
+  try {
+    if (!$('lock-in').value) throw new Error('Type or paste some text first');
+    setMsg('lock-msg', 'Locking…');
+    $('lock-out').textContent = await Core.lock($('lock-in').value, $('lock-pass').value);
+    setMsg('lock-msg', 'Locked 🔒 Copy the result and send it.', 'ok');
+  } catch (e) { $('lock-out').textContent = ''; setMsg('lock-msg', e.message, 'err'); }
+};
+$('btn-unlock').onclick = async () => {
+  try {
+    if (!$('lock-in').value.trim()) throw new Error('Paste the locked text first');
+    setMsg('lock-msg', 'Unlocking…');
+    $('lock-out').textContent = await Core.unlock($('lock-in').value, $('lock-pass').value);
+    setMsg('lock-msg', 'Unlocked 🔓', 'ok');
+  } catch (e) { $('lock-out').textContent = ''; setMsg('lock-msg', e.message, 'err'); }
+};
+$('lock-swap').onclick = () => { const o = $('lock-out').textContent; if (o) { $('lock-in').value = o; $('lock-out').textContent = ''; setMsg('lock-msg', 'Moved result up. Now tap Unlock to test it.', ''); } };
+
+// ---- Encode / Decode ----
+let kind = 'base64';
+function morseUI(show) { $('morse-play').hidden = !show; if (!show) { $('morse-stop').hidden = true; stopMorse(); } }
+document.querySelectorAll('#code-kinds button').forEach(b => b.onclick = () => {
+  kind = b.dataset.kind;
+  document.querySelectorAll('#code-kinds button').forEach(o => o.setAttribute('aria-pressed', o === b));
+  $('morse-help').hidden = kind !== 'morse';
+  morseUI(false);
+});
+function kindName() { return { base64: 'Base64', hex: 'Hex', binary: 'Binary', url: 'URL', morse: 'Morse' }[kind]; }
+$('btn-encode').onclick = () => {
+  try { const r = Core.encode(kind, $('code-in').value); $('code-out').textContent = r; setMsg('code-msg', 'Encoded as ' + kindName(), 'ok'); morseUI(kind === 'morse' && !!r); }
+  catch (e) { setMsg('code-msg', e.message, 'err'); }
+};
+$('btn-decode').onclick = () => {
+  try { $('code-out').textContent = Core.decode(kind, $('code-in').value); setMsg('code-msg', 'Decoded from ' + kindName(), 'ok'); morseUI(false); }
+  catch (e) { $('code-out').textContent = ''; setMsg('code-msg', e.message, 'err'); }
+};
+$('code-swap').onclick = () => { const o = $('code-out').textContent; if (o) { $('code-in').value = o; $('code-out').textContent = ''; setMsg('code-msg', ''); morseUI(false); } };
+
+// Morse audio (Web Audio), about 18 words per minute.
+let actx = null, morseNodes = [], morseTimer = null;
+function stopMorse() { morseNodes.forEach(n => { try { n.stop(); } catch (e) {} }); morseNodes = []; clearTimeout(morseTimer); $('morse-stop').hidden = true; }
+$('morse-stop').onclick = stopMorse;
+$('morse-play').onclick = () => {
+  stopMorse();
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
+  const unit = 0.066, freq = 650; let t = actx.currentTime + 0.1;
+  const tone = d => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.005); g.gain.setValueAtTime(0.4, t + d - 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + 0.01); morseNodes.push(o); t += d; };
+  const code = $('code-out').textContent;
+  for (const ch of code) {
+    if (ch === '.') { tone(unit); t += unit; }
+    else if (ch === '-') { tone(unit * 3); t += unit; }
+    else if (ch === ' ') t += unit * 2;
+    else if (ch === '/') t += unit * 4;
+  }
+  $('morse-stop').hidden = false;
+  morseTimer = setTimeout(() => $('morse-stop').hidden = true, Math.max(0, (t - actx.currentTime) * 1000));
+};
+
+// ---- Hash / Check ----
+let fileBuf = null;
+function hashRow(name, val) {
+  const wrap = document.createElement('div'); wrap.style.marginTop = '12px';
+  const lab = document.createElement('div'); lab.style.fontWeight = '700'; lab.textContent = name;
+  const out = document.createElement('div'); out.className = 'out'; out.textContent = val;
+  const btn = document.createElement('button'); btn.className = 'small secondary'; btn.style.marginTop = '6px'; btn.textContent = 'Copy';
+  btn.onclick = () => copyText(val, btn);
+  wrap.append(lab, out, btn); return wrap;
+}
+async function runHash() {
+  const box = $('hash-results'); box.innerHTML = '';
+  let buf, label;
+  if (fileBuf) { buf = fileBuf; label = 'file'; }
+  else { const t = $('hash-in').value; if (!t) { setMsg('hash-msg', ''); return; } buf = te.encode(t); label = 'text'; }
+  const res = {};
+  for (const alg of Core.ALGOS) { res[alg] = await Core.hashBytes(alg, buf); box.append(hashRow(alg, res[alg])); }
+  const exp = $('hash-expected').value.trim().toLowerCase().replace(/[\s:]/g, '');
+  if (exp) {
+    const match = Object.keys(res).find(a => res[a] === exp);
+    if (match) setMsg('hash-msg', 'MATCH ✓ The ' + match + ' fingerprint of this ' + label + ' is the same.', 'ok');
+    else setMsg('hash-msg', 'NO MATCH ✗ This ' + label + ' does not match that fingerprint.', 'err');
+  } else setMsg('hash-msg', 'Fingerprints for the ' + label + '.', '');
+}
+let hashTimer = null;
+$('hash-in').oninput = () => { fileBuf = null; $('hash-file').value = ''; $('hash-fileinfo').textContent = ''; clearTimeout(hashTimer); hashTimer = setTimeout(runHash, 200); };
+$('hash-expected').oninput = () => { clearTimeout(hashTimer); hashTimer = setTimeout(runHash, 200); };
+$('hash-file').onchange = async () => {
+  const f = $('hash-file').files[0]; if (!f) return;
+  $('hash-fileinfo').textContent = 'Reading ' + f.name + '…';
+  try {
+    fileBuf = await f.arrayBuffer();
+    $('hash-fileinfo').textContent = f.name + ' · ' + f.size.toLocaleString() + ' bytes';
+    $('hash-in').value = '';
+    await runHash();
+  } catch (e) { $('hash-fileinfo').textContent = 'Could not read that file.'; }
+};
+
+// ---- Inspect / Clean ----
+document.querySelectorAll('#look-kinds button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#look-kinds button').forEach(o => o.setAttribute('aria-pressed', o === b));
+  const text = $('look-in').value, box = $('look-out'); box.innerHTML = '';
+  const k = b.dataset.kind; let copy = '';
+  if (!text) { setMsg('look-msg', 'Paste some text first.', 'err'); return; }
+  if (k === 'counts') {
+    const c = Core.counts(text);
+    [['Characters', c.chars], ['Words', c.words], ['Lines', c.lines], ['Bytes (UTF-8)', c.bytes]].forEach(([n, v]) => {
+      const d = document.createElement('div'); d.className = 'kv'; const s = document.createElement('span'); s.textContent = n; const bb = document.createElement('b'); bb.textContent = v.toLocaleString(); d.append(s, bb); box.append(d);
+    });
+    copy = 'Characters: ' + c.chars + '\nWords: ' + c.words + '\nLines: ' + c.lines + '\nBytes: ' + c.bytes;
+    setMsg('look-msg', '', '');
+  } else if (k === 'hexdump') {
+    const bytes = te.encode(text);
+    const lim = 4096, shown = bytes.subarray(0, lim);
+    const d = document.createElement('div'); d.className = 'out'; d.style.whiteSpace = 'pre'; d.style.overflowX = 'auto'; d.style.wordBreak = 'normal';
+    d.textContent = Core.hexDump(shown, 8); box.append(d);
+    copy = d.textContent;
+    setMsg('look-msg', bytes.length > lim ? 'Showing first ' + lim + ' of ' + bytes.length + ' bytes.' : bytes.length + ' bytes.', '');
+  } else {
+    const list = k === 'urls' ? Core.extractUrls(text) : k === 'ips' ? Core.extractIps(text) : Core.extractEmails(text);
+    const names = { urls: 'link', ips: 'IP address', emails: 'email' };
+    const ul = document.createElement('ul'); ul.className = 'found';
+    list.forEach(x => { const li = document.createElement('li'); li.textContent = x; ul.append(li); });
+    box.append(ul); copy = list.join('\n');
+    setMsg('look-msg', list.length + ' ' + names[k] + (list.length === 1 ? '' : 's') + ' found.', list.length ? 'ok' : '');
+  }
+  $('look-copy').value = copy;
+});
+
+if (!window.crypto || !crypto.subtle) {
+  setMsg('lock-msg', 'Lock/Unlock and Hash need a secure (https) page.', 'err');
+}
+})();
+</script>
+</body>
+</html>
