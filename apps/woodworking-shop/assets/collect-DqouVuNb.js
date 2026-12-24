@@ -1,0 +1,1 @@
+function e(e){let t=Object.entries(e).map(([e,t])=>{let n=Math.max(e.lastIndexOf(`/`),e.lastIndexOf(`\\`));return[e.slice(n+1,-5),t]});return Object.fromEntries(t)}export{e as t};

@@ -1,0 +1,1 @@
+import{r as e}from"./download-BAEN5_pA.js";function t(t,n,r){e(t,n,r)}export{t};

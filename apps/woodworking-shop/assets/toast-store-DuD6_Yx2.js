@@ -1,0 +1,1 @@
+import{i as e}from"./vendor-BqHePMUZ.js";var t=1,n=e(e=>({toasts:[],addToast:(n,r=`info`,i)=>{let a=t++,o=i?{id:a,message:n,type:r,action:i}:{id:a,message:n,type:r};e(e=>({toasts:[...e.toasts,o]})),setTimeout(()=>e(e=>({toasts:e.toasts.filter(e=>e.id!==a)})),i?1e4:3500)},removeToast:t=>e(e=>({toasts:e.toasts.filter(e=>e.id!==t)}))}));export{n as t};

@@ -1,0 +1,1 @@
+async function e(e){try{return await navigator.clipboard.writeText(e),!0}catch{return!1}}async function t(t,n){if(navigator.share)try{return await navigator.share({title:t,url:n}),`shared`}catch{}return await e(n)?`copied`:`failed`}export{t as n,e as t};

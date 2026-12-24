@@ -1,0 +1,1 @@
+function e(e,t,n){return e(t,{...n,defaultValue:t})}function t(t){return(n,r)=>e(t,n,r)}export{e as n,t};

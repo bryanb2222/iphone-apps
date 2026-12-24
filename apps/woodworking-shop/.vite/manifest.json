@@ -1,0 +1,1224 @@
+{
+  "_Dialog-DLS6ql7C.js": {
+    "file": "assets/Dialog-DLS6ql7C.js",
+    "name": "Dialog",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_useFocusTrap-Dk6-YMy6.js"
+    ]
+  },
+  "_EmptyState-CPPEZjnt.js": {
+    "file": "assets/EmptyState-CPPEZjnt.js",
+    "name": "EmptyState",
+    "imports": [
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "_Icons-B9u5IAm6.js": {
+    "file": "assets/Icons-B9u5IAm6.js",
+    "name": "Icons",
+    "imports": [
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "_bom-export-CONvkakl.js": {
+    "file": "assets/bom-export-CONvkakl.js",
+    "name": "bom-export",
+    "imports": [
+      "_engine-optimizer-6hFrRxqB.js",
+      "_download-CF_basyH.js"
+    ]
+  },
+  "_browser-compat-B802d3Au.js": {
+    "file": "assets/browser-compat-B802d3Au.js",
+    "name": "browser-compat"
+  },
+  "_cabinet-store-CtqKW5s3.js": {
+    "file": "assets/cabinet-store-CtqKW5s3.js",
+    "name": "cabinet-store",
+    "imports": [
+      "_vendor-BqHePMUZ.js",
+      "_local-storage-CgBa8c_4.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_browser-compat-B802d3Au.js",
+      "_route-table-CNrv1fI2.js",
+      "_runtime-D8H3ElyY.js",
+      "_plugin-BThWQnEo.js"
+    ]
+  },
+  "_calculator-catalog-8ygcns66.js": {
+    "file": "assets/calculator-catalog-8ygcns66.js",
+    "name": "calculator-catalog"
+  },
+  "_capabilities-C5nJvwjr.js": {
+    "file": "assets/capabilities-C5nJvwjr.js",
+    "name": "capabilities"
+  },
+  "_collect-DqouVuNb.js": {
+    "file": "assets/collect-DqouVuNb.js",
+    "name": "collect"
+  },
+  "_command-palette-CCx63W3F.js": {
+    "file": "assets/command-palette-CCx63W3F.js",
+    "name": "command-palette",
+    "imports": [
+      "_local-storage-CgBa8c_4.js",
+      "_route-table-CNrv1fI2.js"
+    ]
+  },
+  "_command-registry-G86XO0Y_.js": {
+    "file": "assets/command-registry-G86XO0Y_.js",
+    "name": "command-registry",
+    "imports": [
+      "_calculator-catalog-8ygcns66.js",
+      "_runtime-D8H3ElyY.js",
+      "_route-table-CNrv1fI2.js"
+    ]
+  },
+  "_core-B0U-e0kZ.js": {
+    "file": "assets/core-B0U-e0kZ.js",
+    "name": "core",
+    "imports": [
+      "_engine-optimizer-6hFrRxqB.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_plugin-BThWQnEo.js"
+    ]
+  },
+  "_download-BAEN5_pA.js": {
+    "file": "assets/download-BAEN5_pA.js",
+    "name": "download"
+  },
+  "_download-CF_basyH.js": {
+    "file": "assets/download-CF_basyH.js",
+    "name": "download",
+    "imports": [
+      "_download-BAEN5_pA.js"
+    ]
+  },
+  "_dxf-export-DX5-SXR2.js": {
+    "file": "assets/dxf-export-DX5-SXR2.js",
+    "name": "dxf-export",
+    "imports": [
+      "_download-CF_basyH.js",
+      "_export-schema-C0w-JoSo.js"
+    ]
+  },
+  "_engine-Ds5UJWFJ.js": {
+    "file": "assets/engine-Ds5UJWFJ.js",
+    "name": "engine",
+    "imports": [
+      "_core-B0U-e0kZ.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_grain-report-BNbtMsr7.js",
+      "_project-DjbzKWCV.js",
+      "_webserial-cnc-BR5qW6mw.js"
+    ]
+  },
+  "_engine-optimizer-6hFrRxqB.js": {
+    "file": "assets/engine-optimizer-6hFrRxqB.js",
+    "name": "engine-optimizer",
+    "assets": [
+      "assets/cut-optimizer.worker-DKR3Tfa1.js"
+    ]
+  },
+  "_error-reporter-iXuNfN4Y.js": {
+    "file": "assets/error-reporter-iXuNfN4Y.js",
+    "name": "error-reporter"
+  },
+  "_exploded-drawing-layout--SviVYVD.js": {
+    "file": "assets/exploded-drawing-layout--SviVYVD.js",
+    "name": "exploded-drawing-layout"
+  },
+  "_export-schema-C0w-JoSo.js": {
+    "file": "assets/export-schema-C0w-JoSo.js",
+    "name": "export-schema",
+    "imports": [
+      "_browser-compat-B802d3Au.js"
+    ]
+  },
+  "_format-DgXPEyvv.js": {
+    "file": "assets/format-DgXPEyvv.js",
+    "name": "format"
+  },
+  "_gcode-export-D_okv1nJ.js": {
+    "file": "assets/gcode-export-D_okv1nJ.js",
+    "name": "gcode-export",
+    "imports": [
+      "_download-CF_basyH.js",
+      "_plugin-BThWQnEo.js",
+      "_export-schema-C0w-JoSo.js"
+    ]
+  },
+  "_grain-report-BNbtMsr7.js": {
+    "file": "assets/grain-report-BNbtMsr7.js",
+    "name": "grain-report",
+    "imports": [
+      "_engine-optimizer-6hFrRxqB.js"
+    ]
+  },
+  "_i18n-D09WxHxT.js": {
+    "file": "assets/i18n-D09WxHxT.js",
+    "name": "i18n",
+    "imports": [
+      "_i18n-vendor-BjZwgnzm.js",
+      "_validation-D_T3de90.js",
+      "_preload-helper-D5KPifdD.js"
+    ],
+    "dynamicImports": [
+      "src/i18n/locale-chunks/en.ts",
+      "src/i18n/locale-chunks/he.ts",
+      "src/i18n/locale-chunks/ar.ts",
+      "src/i18n/locale-chunks/de.ts",
+      "src/i18n/locale-chunks/es.ts",
+      "src/i18n/locale-chunks/fr.ts"
+    ]
+  },
+  "_i18n-vendor-BjZwgnzm.js": {
+    "file": "assets/i18n-vendor-BjZwgnzm.js",
+    "name": "i18n-vendor",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "_invariant-DwGL5QST.js": {
+    "file": "assets/invariant-DwGL5QST.js",
+    "name": "invariant"
+  },
+  "_local-storage-CgBa8c_4.js": {
+    "file": "assets/local-storage-CgBa8c_4.js",
+    "name": "local-storage"
+  },
+  "_pdf-renderer-Cj2fk4uh.js": {
+    "file": "assets/pdf-renderer-Cj2fk4uh.js",
+    "name": "pdf-renderer",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "_plugin-BThWQnEo.js": {
+    "file": "assets/plugin-BThWQnEo.js",
+    "name": "plugin"
+  },
+  "_preload-helper-D5KPifdD.js": {
+    "file": "assets/preload-helper-D5KPifdD.js",
+    "name": "preload-helper"
+  },
+  "_project-DjbzKWCV.js": {
+    "file": "assets/project-DjbzKWCV.js",
+    "name": "project",
+    "imports": [
+      "_engine-optimizer-6hFrRxqB.js"
+    ]
+  },
+  "_project-build-estimate-BnTjCxne.js": {
+    "file": "assets/project-build-estimate-BnTjCxne.js",
+    "name": "project-build-estimate"
+  },
+  "_project-storage-BvLHcBhr.js": {
+    "file": "assets/project-storage-BvLHcBhr.js",
+    "name": "project-storage",
+    "imports": [
+      "_browser-compat-B802d3Au.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_download-BAEN5_pA.js"
+    ]
+  },
+  "_resolve-engine-lang-D46jKXmk.js": {
+    "file": "assets/resolve-engine-lang-D46jKXmk.js",
+    "name": "resolve-engine-lang"
+  },
+  "_rolldown-runtime-BLXQ4ufn.js": {
+    "file": "assets/rolldown-runtime-BLXQ4ufn.js",
+    "name": "rolldown-runtime"
+  },
+  "_route-table-CNrv1fI2.js": {
+    "file": "assets/route-table-CNrv1fI2.js",
+    "name": "route-table"
+  },
+  "_runtime-D8H3ElyY.js": {
+    "file": "assets/runtime-D8H3ElyY.js",
+    "name": "runtime"
+  },
+  "_share-BVHoWzGq.js": {
+    "file": "assets/share-BVHoWzGq.js",
+    "name": "share"
+  },
+  "_toast-store-DuD6_Yx2.js": {
+    "file": "assets/toast-store-DuD6_Yx2.js",
+    "name": "toast-store",
+    "imports": [
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "_translate-CAnYSqmX.js": {
+    "file": "assets/translate-CAnYSqmX.js",
+    "name": "translate"
+  },
+  "_units-T6skzKOo.js": {
+    "file": "assets/units-T6skzKOo.js",
+    "name": "units"
+  },
+  "_useFocusTrap-Dk6-YMy6.js": {
+    "file": "assets/useFocusTrap-Dk6-YMy6.js",
+    "name": "useFocusTrap",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "_useTouchGestures-QC9uLkfR.js": {
+    "file": "assets/useTouchGestures-QC9uLkfR.js",
+    "name": "useTouchGestures",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "_validation-D_T3de90.js": {
+    "file": "assets/validation-D_T3de90.js",
+    "name": "validation"
+  },
+  "_vendor-BqHePMUZ.js": {
+    "file": "assets/vendor-BqHePMUZ.js",
+    "name": "vendor",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js"
+    ]
+  },
+  "_webserial-cnc-BR5qW6mw.js": {
+    "file": "assets/webserial-cnc-BR5qW6mw.js",
+    "name": "webserial-cnc",
+    "imports": [
+      "_browser-compat-B802d3Au.js",
+      "_capabilities-C5nJvwjr.js"
+    ]
+  },
+  "_worker-schedule-aGBUjtS8.js": {
+    "file": "assets/worker-schedule-aGBUjtS8.js",
+    "name": "worker-schedule",
+    "imports": [
+      "_vendor-BqHePMUZ.js",
+      "_local-storage-CgBa8c_4.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_plugin-BThWQnEo.js"
+    ],
+    "assets": [
+      "assets/assembly.worker-DgPCHlpq.js",
+      "assets/cost-estimator.worker-ST-DR2iW.js"
+    ]
+  },
+  "index.html": {
+    "file": "assets/index-DIn1WAg2.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-D09WxHxT.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_runtime-D8H3ElyY.js",
+      "_translate-CAnYSqmX.js",
+      "_local-storage-CgBa8c_4.js",
+      "_useFocusTrap-Dk6-YMy6.js",
+      "_Dialog-DLS6ql7C.js",
+      "_command-registry-G86XO0Y_.js",
+      "_route-table-CNrv1fI2.js",
+      "_Icons-B9u5IAm6.js",
+      "_command-palette-CCx63W3F.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_format-DgXPEyvv.js",
+      "_toast-store-DuD6_Yx2.js",
+      "_project-storage-BvLHcBhr.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_EmptyState-CPPEZjnt.js",
+      "_preload-helper-D5KPifdD.js",
+      "_error-reporter-iXuNfN4Y.js",
+      "_share-BVHoWzGq.js",
+      "_capabilities-C5nJvwjr.js",
+      "_useTouchGestures-QC9uLkfR.js"
+    ],
+    "dynamicImports": [
+      "src/features/workspace/MarketplacePanel.tsx",
+      "src/features/configurator/ConfiguratorPanel.tsx",
+      "src/features/workspace/RoomLayoutView.tsx",
+      "src/features/preview/CabinetPreview.tsx",
+      "src/features/preview/Preview3DPanel.tsx",
+      "src/features/optimizer/ProjectSummaryPanel.tsx",
+      "src/features/optimizer/SmartOptimizerPanel.tsx",
+      "src/features/optimizer/Tables.tsx",
+      "src/features/optimizer/OptimizerView.tsx",
+      "src/features/assembly/AssemblyGuide.tsx",
+      "src/features/pdf/PdfExportPanel.tsx",
+      "src/features/calculators/CalculatorsPanel.tsx",
+      "src/features/workspace/SidebarDetailPanels.tsx",
+      "src/app/CommandPalette.tsx",
+      "src/app/SwUpdateBanner.tsx",
+      "src/app/ShortcutsModal.tsx",
+      "src/app/DiagnosticsModal.tsx",
+      "src/features/workspace/ExamplesGallery.tsx",
+      "src/features/workspace/WhatsNewPanel.tsx",
+      "src/utils/bom-export.ts"
+    ],
+    "css": [
+      "assets/index-ccI4BLT4.css"
+    ]
+  },
+  "src/app/CommandPalette.tsx": {
+    "file": "assets/CommandPalette-DPBHpU2D.js",
+    "name": "CommandPalette",
+    "src": "src/app/CommandPalette.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_Dialog-DLS6ql7C.js",
+      "_i18n-D09WxHxT.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_toast-store-DuD6_Yx2.js",
+      "_command-registry-G86XO0Y_.js",
+      "_command-palette-CCx63W3F.js",
+      "_project-storage-BvLHcBhr.js",
+      "_Icons-B9u5IAm6.js"
+    ]
+  },
+  "src/app/DiagnosticsModal.tsx": {
+    "file": "assets/DiagnosticsModal-wpzSonE0.js",
+    "name": "DiagnosticsModal",
+    "src": "src/app/DiagnosticsModal.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_useFocusTrap-Dk6-YMy6.js",
+      "_error-reporter-iXuNfN4Y.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_download-BAEN5_pA.js"
+    ]
+  },
+  "src/app/ShortcutsModal.tsx": {
+    "file": "assets/ShortcutsModal-D3GCyVTE.js",
+    "name": "ShortcutsModal",
+    "src": "src/app/ShortcutsModal.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_i18n-vendor-BjZwgnzm.js",
+      "_Dialog-DLS6ql7C.js",
+      "_vendor-BqHePMUZ.js",
+      "_command-registry-G86XO0Y_.js"
+    ]
+  },
+  "src/app/SwUpdateBanner.tsx": {
+    "file": "assets/SwUpdateBanner-QSvHTc-h.js",
+    "name": "SwUpdateBanner",
+    "src": "src/app/SwUpdateBanner.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_runtime-D8H3ElyY.js",
+      "_Icons-B9u5IAm6.js"
+    ]
+  },
+  "src/features/assembly/AssemblyGuide.tsx": {
+    "file": "assets/AssemblyGuide-CnJZTiwy.js",
+    "name": "AssemblyGuide",
+    "src": "src/features/assembly/AssemblyGuide.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_translate-CAnYSqmX.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_runtime-D8H3ElyY.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_download-CF_basyH.js",
+      "_format-DgXPEyvv.js",
+      "_Icons-B9u5IAm6.js",
+      "_webserial-cnc-BR5qW6mw.js",
+      "_gcode-export-D_okv1nJ.js",
+      "_local-storage-CgBa8c_4.js",
+      "_capabilities-C5nJvwjr.js"
+    ]
+  },
+  "src/features/calculators/BoxJointPanel.tsx": {
+    "file": "assets/BoxJointPanel-UxDZFdnF.js",
+    "name": "BoxJointPanel",
+    "src": "src/features/calculators/BoxJointPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/CabinetDoorPanel.tsx": {
+    "file": "assets/CabinetDoorPanel-BbBJS-5l.js",
+    "name": "CabinetDoorPanel",
+    "src": "src/features/calculators/CabinetDoorPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_format-DgXPEyvv.js",
+      "_engine-optimizer-6hFrRxqB.js"
+    ]
+  },
+  "src/features/calculators/CalculatorsPanel.tsx": {
+    "file": "assets/CalculatorsPanel-Dz8KGyzN.js",
+    "name": "CalculatorsPanel",
+    "src": "src/features/calculators/CalculatorsPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_calculator-catalog-8ygcns66.js",
+      "_preload-helper-D5KPifdD.js"
+    ],
+    "dynamicImports": [
+      "src/features/calculators/FinishCalculatorPanel.tsx",
+      "src/features/calculators/FaceFramePanel.tsx",
+      "src/features/calculators/CabinetDoorPanel.tsx",
+      "src/features/calculators/DrawerBoxPanel.tsx",
+      "src/features/calculators/ScrewPulloutPanel.tsx",
+      "src/features/calculators/KerfBendingPanel.tsx",
+      "src/features/calculators/DadoRabbetPanel.tsx",
+      "src/features/calculators/FinishingCoatPanel.tsx",
+      "src/features/calculators/WoodTurningPanel.tsx",
+      "src/features/calculators/FramePanelCalcPanel.tsx",
+      "src/features/calculators/TaperJigPanel.tsx",
+      "src/features/calculators/StairStringerPanel.tsx",
+      "src/features/calculators/BoxJointPanel.tsx",
+      "src/features/calculators/GlueCoveragePanel.tsx",
+      "src/features/calculators/PlanerPassesPanel.tsx",
+      "src/features/calculators/HoningGuidePanel.tsx",
+      "src/features/calculators/CrownMouldingPanel.tsx",
+      "src/features/calculators/RouterCirclePanel.tsx",
+      "src/features/calculators/CoveCutPanel.tsx",
+      "src/features/calculators/MoistureShrinkagePanel.tsx",
+      "src/features/calculators/RafterLengthPanel.tsx",
+      "src/features/calculators/RouterTemplatePanel.tsx",
+      "src/features/calculators/HalfLapPanel.tsx",
+      "src/features/calculators/SplineJointPanel.tsx",
+      "src/features/calculators/ShelfDeflectionPanel.tsx",
+      "src/features/calculators/PocketHolePanel.tsx",
+      "src/features/calculators/DowelJointPanel.tsx",
+      "src/features/calculators/MortiseTenonPanel.tsx",
+      "src/features/calculators/DovetailLayoutPanel.tsx"
+    ]
+  },
+  "src/features/calculators/CoveCutPanel.tsx": {
+    "file": "assets/CoveCutPanel-Brg-7hDU.js",
+    "name": "CoveCutPanel",
+    "src": "src/features/calculators/CoveCutPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/CrownMouldingPanel.tsx": {
+    "file": "assets/CrownMouldingPanel-DJQCLDmB.js",
+    "name": "CrownMouldingPanel",
+    "src": "src/features/calculators/CrownMouldingPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/DadoRabbetPanel.tsx": {
+    "file": "assets/DadoRabbetPanel-CK1wQNj5.js",
+    "name": "DadoRabbetPanel",
+    "src": "src/features/calculators/DadoRabbetPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js"
+    ]
+  },
+  "src/features/calculators/DovetailLayoutPanel.tsx": {
+    "file": "assets/DovetailLayoutPanel-B0MlWCmz.js",
+    "name": "DovetailLayoutPanel",
+    "src": "src/features/calculators/DovetailLayoutPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js"
+    ]
+  },
+  "src/features/calculators/DowelJointPanel.tsx": {
+    "file": "assets/DowelJointPanel-0UzhahiU.js",
+    "name": "DowelJointPanel",
+    "src": "src/features/calculators/DowelJointPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js"
+    ]
+  },
+  "src/features/calculators/DrawerBoxPanel.tsx": {
+    "file": "assets/DrawerBoxPanel-CgoiKK-N.js",
+    "name": "DrawerBoxPanel",
+    "src": "src/features/calculators/DrawerBoxPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_format-DgXPEyvv.js",
+      "_engine-optimizer-6hFrRxqB.js"
+    ]
+  },
+  "src/features/calculators/FaceFramePanel.tsx": {
+    "file": "assets/FaceFramePanel-D3i-mNxu.js",
+    "name": "FaceFramePanel",
+    "src": "src/features/calculators/FaceFramePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js"
+    ]
+  },
+  "src/features/calculators/FinishCalculatorPanel.tsx": {
+    "file": "assets/FinishCalculatorPanel-BBJSELEO.js",
+    "name": "FinishCalculatorPanel",
+    "src": "src/features/calculators/FinishCalculatorPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_format-DgXPEyvv.js",
+      "_cabinet-store-CtqKW5s3.js"
+    ]
+  },
+  "src/features/calculators/FinishingCoatPanel.tsx": {
+    "file": "assets/FinishingCoatPanel-Ur3b_cIK.js",
+    "name": "FinishingCoatPanel",
+    "src": "src/features/calculators/FinishingCoatPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js"
+    ]
+  },
+  "src/features/calculators/FramePanelCalcPanel.tsx": {
+    "file": "assets/FramePanelCalcPanel-B-ayho7S.js",
+    "name": "FramePanelCalcPanel",
+    "src": "src/features/calculators/FramePanelCalcPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js"
+    ]
+  },
+  "src/features/calculators/GlueCoveragePanel.tsx": {
+    "file": "assets/GlueCoveragePanel-70ibX1eA.js",
+    "name": "GlueCoveragePanel",
+    "src": "src/features/calculators/GlueCoveragePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/HalfLapPanel.tsx": {
+    "file": "assets/HalfLapPanel-CXKgdv8T.js",
+    "name": "HalfLapPanel",
+    "src": "src/features/calculators/HalfLapPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/HoningGuidePanel.tsx": {
+    "file": "assets/HoningGuidePanel-DNdOIe84.js",
+    "name": "HoningGuidePanel",
+    "src": "src/features/calculators/HoningGuidePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/KerfBendingPanel.tsx": {
+    "file": "assets/KerfBendingPanel-D5gbxYsV.js",
+    "name": "KerfBendingPanel",
+    "src": "src/features/calculators/KerfBendingPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_format-DgXPEyvv.js"
+    ]
+  },
+  "src/features/calculators/MoistureShrinkagePanel.tsx": {
+    "file": "assets/MoistureShrinkagePanel-Cx0tMUTb.js",
+    "name": "MoistureShrinkagePanel",
+    "src": "src/features/calculators/MoistureShrinkagePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/MortiseTenonPanel.tsx": {
+    "file": "assets/MortiseTenonPanel-BH7nTWmB.js",
+    "name": "MortiseTenonPanel",
+    "src": "src/features/calculators/MortiseTenonPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js"
+    ]
+  },
+  "src/features/calculators/PlanerPassesPanel.tsx": {
+    "file": "assets/PlanerPassesPanel-C6RXYcyR.js",
+    "name": "PlanerPassesPanel",
+    "src": "src/features/calculators/PlanerPassesPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/PocketHolePanel.tsx": {
+    "file": "assets/PocketHolePanel-DUJlVSGs.js",
+    "name": "PocketHolePanel",
+    "src": "src/features/calculators/PocketHolePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js"
+    ]
+  },
+  "src/features/calculators/RafterLengthPanel.tsx": {
+    "file": "assets/RafterLengthPanel-Dzhq0YPv.js",
+    "name": "RafterLengthPanel",
+    "src": "src/features/calculators/RafterLengthPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/RouterCirclePanel.tsx": {
+    "file": "assets/RouterCirclePanel-DdBvcYz8.js",
+    "name": "RouterCirclePanel",
+    "src": "src/features/calculators/RouterCirclePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/RouterTemplatePanel.tsx": {
+    "file": "assets/RouterTemplatePanel-pIbZ_-_N.js",
+    "name": "RouterTemplatePanel",
+    "src": "src/features/calculators/RouterTemplatePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/ScrewPulloutPanel.tsx": {
+    "file": "assets/ScrewPulloutPanel-MQYogk1s.js",
+    "name": "ScrewPulloutPanel",
+    "src": "src/features/calculators/ScrewPulloutPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/ShelfDeflectionPanel.tsx": {
+    "file": "assets/ShelfDeflectionPanel-Dm8jndOq.js",
+    "name": "ShelfDeflectionPanel",
+    "src": "src/features/calculators/ShelfDeflectionPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js"
+    ]
+  },
+  "src/features/calculators/SplineJointPanel.tsx": {
+    "file": "assets/SplineJointPanel-BQz2q9VA.js",
+    "name": "SplineJointPanel",
+    "src": "src/features/calculators/SplineJointPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/StairStringerPanel.tsx": {
+    "file": "assets/StairStringerPanel-g8uYMG7M.js",
+    "name": "StairStringerPanel",
+    "src": "src/features/calculators/StairStringerPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/TaperJigPanel.tsx": {
+    "file": "assets/TaperJigPanel-Dmhn6UoB.js",
+    "name": "TaperJigPanel",
+    "src": "src/features/calculators/TaperJigPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_invariant-DwGL5QST.js"
+    ]
+  },
+  "src/features/calculators/WoodTurningPanel.tsx": {
+    "file": "assets/WoodTurningPanel-ByRTiuPd.js",
+    "name": "WoodTurningPanel",
+    "src": "src/features/calculators/WoodTurningPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js"
+    ]
+  },
+  "src/features/configurator/ConfiguratorPanel.tsx": {
+    "file": "assets/ConfiguratorPanel-CxR9iA1F.js",
+    "name": "ConfiguratorPanel",
+    "src": "src/features/configurator/ConfiguratorPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_runtime-D8H3ElyY.js",
+      "_core-B0U-e0kZ.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_translate-CAnYSqmX.js",
+      "_Icons-B9u5IAm6.js",
+      "_engine-Ds5UJWFJ.js",
+      "_units-T6skzKOo.js",
+      "_toast-store-DuD6_Yx2.js",
+      "_format-DgXPEyvv.js",
+      "_share-BVHoWzGq.js",
+      "_project-storage-BvLHcBhr.js",
+      "_download-BAEN5_pA.js"
+    ]
+  },
+  "src/features/optimizer/GcodePreviewModal.tsx": {
+    "file": "assets/GcodePreviewModal-r7dusCEH.js",
+    "name": "GcodePreviewModal",
+    "src": "src/features/optimizer/GcodePreviewModal.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_Dialog-DLS6ql7C.js",
+      "_gcode-export-D_okv1nJ.js"
+    ]
+  },
+  "src/features/optimizer/OptimizerView.tsx": {
+    "file": "assets/OptimizerView-DJIsTZ0Z.js",
+    "name": "OptimizerView",
+    "src": "src/features/optimizer/OptimizerView.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_translate-CAnYSqmX.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_toast-store-DuD6_Yx2.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_dxf-export-DX5-SXR2.js",
+      "_download-CF_basyH.js",
+      "_bom-export-CONvkakl.js",
+      "_Icons-B9u5IAm6.js",
+      "_format-DgXPEyvv.js",
+      "_resolve-engine-lang-D46jKXmk.js",
+      "_grain-report-BNbtMsr7.js",
+      "_runtime-D8H3ElyY.js",
+      "_Dialog-DLS6ql7C.js",
+      "_gcode-export-D_okv1nJ.js",
+      "_preload-helper-D5KPifdD.js"
+    ],
+    "dynamicImports": [
+      "src/features/optimizer/GcodePreviewModal.tsx"
+    ],
+    "assets": [
+      "assets/bom-export.worker-DUY4XKAm.js",
+      "assets/dxf-export.worker-DLiBOQLH.js"
+    ]
+  },
+  "src/features/optimizer/ProjectSummaryPanel.tsx": {
+    "file": "assets/ProjectSummaryPanel-zvOB8l8X.js",
+    "name": "ProjectSummaryPanel",
+    "src": "src/features/optimizer/ProjectSummaryPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_engine-Ds5UJWFJ.js",
+      "_project-build-estimate-BnTjCxne.js",
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "src/features/optimizer/SmartOptimizerPanel.tsx": {
+    "file": "assets/SmartOptimizerPanel-DIZJEJ5J.js",
+    "name": "SmartOptimizerPanel",
+    "src": "src/features/optimizer/SmartOptimizerPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_format-DgXPEyvv.js",
+      "_resolve-engine-lang-D46jKXmk.js"
+    ]
+  },
+  "src/features/optimizer/Tables.tsx": {
+    "file": "assets/Tables-BaFxpPm6.js",
+    "name": "Tables",
+    "src": "src/features/optimizer/Tables.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_resolve-engine-lang-D46jKXmk.js"
+    ]
+  },
+  "src/features/pdf/PdfExportPanel.tsx": {
+    "file": "assets/PdfExportPanel-CLlYM515.js",
+    "name": "PdfExportPanel",
+    "src": "src/features/pdf/PdfExportPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_pdf-renderer-Cj2fk4uh.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_format-DgXPEyvv.js",
+      "_i18n-D09WxHxT.js",
+      "_project-build-estimate-BnTjCxne.js",
+      "_exploded-drawing-layout--SviVYVD.js",
+      "_project-storage-BvLHcBhr.js",
+      "_toast-store-DuD6_Yx2.js",
+      "_bom-export-CONvkakl.js",
+      "_dxf-export-DX5-SXR2.js",
+      "_browser-compat-B802d3Au.js",
+      "_download-BAEN5_pA.js",
+      "_download-CF_basyH.js"
+    ]
+  },
+  "src/features/preview/CabinetPreview.tsx": {
+    "file": "assets/CabinetPreview-DvmsnYu9.js",
+    "name": "CabinetPreview",
+    "src": "src/features/preview/CabinetPreview.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_units-T6skzKOo.js",
+      "_useTouchGestures-QC9uLkfR.js",
+      "_Icons-B9u5IAm6.js",
+      "_download-BAEN5_pA.js",
+      "_exploded-drawing-layout--SviVYVD.js"
+    ]
+  },
+  "src/features/preview/Preview3DPanel.tsx": {
+    "file": "assets/Preview3DPanel-DjHi4TDm.js",
+    "name": "Preview3DPanel",
+    "src": "src/features/preview/Preview3DPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_capabilities-C5nJvwjr.js"
+    ]
+  },
+  "src/features/workspace/ExamplesGallery.tsx": {
+    "file": "assets/ExamplesGallery-C9j86aj_.js",
+    "name": "ExamplesGallery",
+    "src": "src/features/workspace/ExamplesGallery.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_i18n-vendor-BjZwgnzm.js",
+      "_project-DjbzKWCV.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_toast-store-DuD6_Yx2.js",
+      "_Dialog-DLS6ql7C.js",
+      "_Icons-B9u5IAm6.js",
+      "_translate-CAnYSqmX.js",
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "src/features/workspace/MarketplacePanel.tsx": {
+    "file": "assets/MarketplacePanel-HyhDgUIW.js",
+    "name": "MarketplacePanel",
+    "src": "src/features/workspace/MarketplacePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_translate-CAnYSqmX.js",
+      "_format-DgXPEyvv.js",
+      "_Dialog-DLS6ql7C.js",
+      "_local-storage-CgBa8c_4.js",
+      "_plugin-BThWQnEo.js"
+    ]
+  },
+  "src/features/workspace/RoomLayoutView.tsx": {
+    "file": "assets/RoomLayoutView-BtAlqOFw.js",
+    "name": "RoomLayoutView",
+    "src": "src/features/workspace/RoomLayoutView.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_cabinet-store-CtqKW5s3.js"
+    ]
+  },
+  "src/features/workspace/SidebarDetailPanels.tsx": {
+    "file": "assets/SidebarDetailPanels-BguGQtr0.js",
+    "name": "SidebarDetailPanels",
+    "src": "src/features/workspace/SidebarDetailPanels.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-BqHePMUZ.js",
+      "_i18n-vendor-BjZwgnzm.js",
+      "_format-DgXPEyvv.js",
+      "_cabinet-store-CtqKW5s3.js",
+      "_worker-schedule-aGBUjtS8.js",
+      "_engine-optimizer-6hFrRxqB.js",
+      "_translate-CAnYSqmX.js",
+      "_download-BAEN5_pA.js",
+      "_Icons-B9u5IAm6.js",
+      "_Dialog-DLS6ql7C.js",
+      "_core-B0U-e0kZ.js",
+      "_plugin-BThWQnEo.js",
+      "_runtime-D8H3ElyY.js",
+      "_EmptyState-CPPEZjnt.js"
+    ]
+  },
+  "src/features/workspace/WhatsNewPanel.tsx": {
+    "file": "assets/WhatsNewPanel-DX7v7Csp.js",
+    "name": "WhatsNewPanel",
+    "src": "src/features/workspace/WhatsNewPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_i18n-vendor-BjZwgnzm.js",
+      "_Dialog-DLS6ql7C.js",
+      "_EmptyState-CPPEZjnt.js",
+      "_vendor-BqHePMUZ.js"
+    ]
+  },
+  "src/i18n/locale-chunks/ar.ts": {
+    "file": "assets/ar-Dy8WrE9x.js",
+    "name": "ar",
+    "src": "src/i18n/locale-chunks/ar.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_collect-DqouVuNb.js"
+    ]
+  },
+  "src/i18n/locale-chunks/de.ts": {
+    "file": "assets/de-Cnn4L4PG.js",
+    "name": "de",
+    "src": "src/i18n/locale-chunks/de.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_collect-DqouVuNb.js"
+    ]
+  },
+  "src/i18n/locale-chunks/en.ts": {
+    "file": "assets/en-CL0mDIIs.js",
+    "name": "en",
+    "src": "src/i18n/locale-chunks/en.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_validation-D_T3de90.js",
+      "_collect-DqouVuNb.js"
+    ]
+  },
+  "src/i18n/locale-chunks/es.ts": {
+    "file": "assets/es-DmpFgotf.js",
+    "name": "es",
+    "src": "src/i18n/locale-chunks/es.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_collect-DqouVuNb.js"
+    ]
+  },
+  "src/i18n/locale-chunks/fr.ts": {
+    "file": "assets/fr-CPA7cpVa.js",
+    "name": "fr",
+    "src": "src/i18n/locale-chunks/fr.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_collect-DqouVuNb.js"
+    ]
+  },
+  "src/i18n/locale-chunks/he.ts": {
+    "file": "assets/he-80gY_gVl.js",
+    "name": "he",
+    "src": "src/i18n/locale-chunks/he.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_collect-DqouVuNb.js"
+    ]
+  },
+  "src/utils/bom-export.ts": {
+    "file": "assets/bom-export-Cfb9bDnx.js",
+    "name": "bom-export",
+    "src": "src/utils/bom-export.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_bom-export-CONvkakl.js"
+    ]
+  },
+  "_worker_assets/assembly.worker-DgPCHlpq.js": {
+    "src": "src/workers/assembly.worker.ts",
+    "file": "assets/assembly.worker-DgPCHlpq.js",
+    "isWorkerEntry": true,
+    "name": "assembly.worker",
+    "isDynamicEntry": false,
+    "isWorker": true
+  },
+  "_worker_assets/cost-estimator.worker-ST-DR2iW.js": {
+    "src": "src/workers/cost-estimator.worker.ts",
+    "file": "assets/cost-estimator.worker-ST-DR2iW.js",
+    "isWorkerEntry": true,
+    "name": "cost-estimator.worker",
+    "isDynamicEntry": false,
+    "isWorker": true
+  },
+  "_worker_assets/cut-optimizer.worker-DKR3Tfa1.js": {
+    "src": "src/workers/cut-optimizer.worker.ts",
+    "file": "assets/cut-optimizer.worker-DKR3Tfa1.js",
+    "isWorkerEntry": true,
+    "name": "cut-optimizer.worker",
+    "isDynamicEntry": false,
+    "isWorker": true
+  },
+  "_worker_assets/bom-export.worker-DUY4XKAm.js": {
+    "src": "src/workers/bom-export.worker.ts",
+    "file": "assets/bom-export.worker-DUY4XKAm.js",
+    "isWorkerEntry": true,
+    "name": "bom-export.worker",
+    "isDynamicEntry": false,
+    "isWorker": true
+  },
+  "_worker_assets/dxf-export.worker-DLiBOQLH.js": {
+    "src": "src/workers/dxf-export.worker.ts",
+    "file": "assets/dxf-export.worker-DLiBOQLH.js",
+    "isWorkerEntry": true,
+    "name": "dxf-export.worker",
+    "isDynamicEntry": false,
+    "isWorker": true
+  }
+}
