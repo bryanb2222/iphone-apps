@@ -1,6 +1,6 @@
 <!-- Copyright © 2026 Bryan Bucholz. All rights reserved. -->
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8">
@@ -9,248 +9,1553 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jobsite Calc">
-<meta name="theme-color" content="#0f1726">
+<meta name="theme-color" content="#111316" id="meta-theme-color">
 <link rel="icon" href="../../favicon.ico">
 <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 <title>Jobsite Calculator</title>
-<!-- Single self-contained file: no CDN, no network calls. Page 2 math: EstimatorSuite construction-calculators (MIT). -->
+<!-- Single self-contained offline file: zero CDN, zero network calls. Page 2 math: EstimatorSuite construction-calculators (MIT). -->
+<script>
+(function(){try{var t=localStorage.getItem('bryan-hub-theme');if(t==='sun'||t==='dark'){document.documentElement.setAttribute('data-theme',t);var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',t==='sun'?'#e4e6e9':'#111316');}}catch(e){}})();
+</script>
 <style>
 
-:root{--bg:#0f1726;--card:#1b2740;--text:#f4f6fa;--muted:#b8c2d6;--accent:#f08c1e;--ok:#3fbf6f;--danger:#e0524d;--line:#2c3b5c;--ink:#0c1322;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
-[hidden]{display:none !important}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);max-width:100%;overflow-x:hidden}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:19px;line-height:1.45;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-.top{max-width:640px;margin:0 auto;padding:4px 12px 0}
-.back{display:inline-block;font-size:20px;padding:10px 0;text-decoration:none;font-weight:600;color:var(--accent)}
-h1{font-size:26px;margin:0 0 6px}
-h2{font-size:22px;margin:4px 0 10px}
-h3{font-size:19px;margin:0 0 8px}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 12px 8px;border-bottom:1px solid var(--line)}
-.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tabs button{margin:0;min-height:50px;font-size:17px;font-weight:700;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:#2c3b5c;color:var(--text);width:100%}
-.tabs button[aria-selected="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:flex-start}
-.track::-webkit-scrollbar{display:none}
-.page{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:12px 12px calc(24px + env(safe-area-inset-bottom));min-width:0}
-.page .in{max-width:640px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
-label{display:block;font-weight:600;margin:10px 0 6px;font-size:18px}
-input,select{width:100%;font-size:22px;padding:12px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--ink);color:var(--text);font-family:var(--mono)}
-select{font-family:inherit;font-size:19px}
-button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:700;color:var(--text)}
-.muted{color:var(--muted)}
-.hint{font-size:16px;color:var(--muted);margin:0 0 8px}
-/* display */
-.disp{background:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.disp .expr{font-family:var(--mono);font-size:17px;color:var(--muted);min-height:24px;word-break:break-all;text-align:right}
-.disp .entry{font-family:var(--mono);font-size:38px;font-weight:800;text-align:right;min-height:48px;word-break:break-all;line-height:1.2}
-.disp .sub{font-family:var(--mono);font-size:16px;color:var(--muted);text-align:right;min-height:22px}
-.disp .err{color:var(--danger);font-size:16px;text-align:right;min-height:0}
-.memflag{display:inline-block;font-size:14px;color:var(--accent);font-weight:700;margin-right:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chips button{min-height:46px;padding:6px 10px;font-size:17px;background:var(--ink);border:2px solid var(--line);color:var(--text);flex:1 1 auto}
-.chips.prec button{flex:1 1 17%;font-size:16px;padding:6px 4px}
-.chips button[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
-.fracs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}
-.fracs button{min-height:46px;font-size:18px;font-family:var(--mono);background:#16223a;border:2px solid var(--line);padding:4px 0}
-.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
-.keys button{min-height:56px;font-size:24px;font-family:var(--mono);background:#243352;color:var(--text);padding:4px 0}
-.keys button.fn{background:#2c3b5c;font-size:19px;font-family:inherit}
-.keys button.unit{background:#34477a;font-size:20px}
-.keys button.op{background:#3b4d78;font-size:26px}
-.keys button.eq{background:var(--accent);color:#111;font-size:28px}
-.keys button.danger{background:#5a2a2e;color:#fff;font-size:18px;font-family:inherit}
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.mem button{min-height:48px;font-size:18px;background:#2c3b5c}
-.tape{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--ink)}
-.tape .ln{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:18px;min-height:46px;align-items:center;width:100%;background:transparent;border-radius:0;text-align:left;font-weight:500}
-.tape .ln .op{color:var(--accent);min-width:24px}
-.tape .ln.res{font-weight:800;background:#16223a}
-.tape .ln .v{text-align:right;word-break:break-all}
-.tape .empty{padding:12px;color:var(--muted);font-size:16px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.btnrow button{flex:1 1 30%;min-height:48px;font-size:17px;padding:8px;background:#2c3b5c}
-.btnrow button.primary{background:var(--accent);color:#111}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.rc{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
-.rc .k{font-size:15px;color:var(--muted)}
-.rc .v{font-family:var(--mono);font-size:22px;font-weight:800;word-break:break-word}
-.rc .v2{font-family:var(--mono);font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;column-gap:6px}
-.rc .v2 span{white-space:nowrap}
-.rc.send{cursor:pointer}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.pills button{min-height:46px;padding:8px 14px;font-size:17px;background:var(--ink);border:2px solid var(--line)}
-.pills button[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
-details.calc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px}
-details.calc>summary{list-style:none;cursor:pointer;padding:14px;font-size:20px;font-weight:700;min-height:54px;display:flex;justify-content:space-between;align-items:center}
-details.calc>summary::-webkit-details-marker{display:none}
-details.calc>summary:after{content:"▸";color:var(--accent)}
-details.calc[open]>summary:after{content:"▾"}
-details.calc>summary .cat{font-size:14px;color:var(--muted);font-weight:500;margin-left:8px}
-details.calc .body{padding:0 14px 14px}
-.toggle{display:flex;align-items:center;gap:12px;min-height:50px;margin:8px 0;font-weight:600}
-.toggle input{width:32px;height:32px;min-height:32px;accent-color:var(--accent)}
-.lineitems{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
-.lineitems td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
-.lineitems td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
-table.layout{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:17px;margin-top:8px}
-table.layout th,table.layout td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}
-table.layout th{font-family:inherit;font-size:15px;color:var(--muted)}
-.msg{font-size:16px;min-height:22px;margin-top:6px}
-.msg.err{color:var(--danger)} .msg.ok{color:var(--ok)}
-footer{max-width:640px;margin:0 auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted);text-align:center}
-.modes button{flex:1 1 30%}
-svg.diagram{width:100%;height:auto;display:block;background:var(--ink);border-radius:12px;margin-top:8px}
+:root, [data-theme="dark"] {
+  --bg: #111316;
+  --bg-2: #16191e;
+  --sheen: repeating-linear-gradient(180deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+  --surface: linear-gradient(180deg, #21252c 0%, #171a1f 100%);
+  --surface-flat: #191d23;
+  --oled: #090b0d;
+  --oled-card: #111419;
+  --well: #0c0e11;
+  --border-hi: rgba(255,255,255,0.10);
+  --border-lo: rgba(0,0,0,0.75);
+  --border-frame: rgba(214,178,111,0.22);
+  --brass-grad: linear-gradient(180deg, #d8b574 0%, #b58c47 52%, #8e692c 100%);
+  --brass-hi: #e5c68a;
+  --brass-txt: #d6b26f;
+  --brass-on: #14120e;
+  --eq-grad: linear-gradient(180deg, #d8b574 0%, #b58c47 52%, #8e692c 100%);
+  --eq-on: #14120e;
+  --unit-grad: linear-gradient(180deg, #d8b574 0%, #b58c47 52%, #8e692c 100%);
+  --unit-on: #14120e;
+  --crimson-grad: linear-gradient(180deg, #8e2727 0%, #631616 100%);
+  --crimson-on: #fdf6f0;
+  --text: #f3ede0;
+  --muted: #989fa8;
+  --key-grad: linear-gradient(180deg, #2b2f36 0%, #1d2025 100%);
+  --key-fn-grad: linear-gradient(180deg, #24282f 0%, #171a1f 100%);
+  --key-shadow: 0 3px 0 #090a0c, 0 5px 10px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.11);
+  --key-shadow-press: 0 1px 0 #090a0c, 0 2px 4px rgba(0,0,0,0.45), inset 0 1px 2px rgba(0,0,0,0.4);
+  --card-shadow: 0 8px 20px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.09);
+  --oled-shadow: inset 0 3px 10px rgba(0,0,0,0.88), inset 0 0 0 1px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.08);
+  --tick: rgba(243,237,224,0.45);
+  --tick-maj: rgba(214,178,111,0.85);
+  --divider: rgba(255,255,255,0.08);
+  --grid-line: rgba(214,178,111,0.07);
+  --ok: #8bd49b;
+  --err: #f08a8a;
+}
+
+[data-theme="sun"] {
+  --bg: #dde0e5;
+  --bg-2: #e4e6e9;
+  --sheen: repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 1px, transparent 1px, transparent 3px);
+  --surface: linear-gradient(180deg, #f2f4f6 0%, #dce0e6 100%);
+  --surface-flat: #e6e9ee;
+  --oled: #fafaf6;
+  --oled-card: #f0f0ea;
+  --well: #f7f8fa;
+  --border-hi: rgba(255,255,255,0.92);
+  --border-lo: rgba(20,25,33,0.32);
+  --border-frame: rgba(94,72,42,0.32);
+  --brass-grad: linear-gradient(180deg, #745b3b 0%, #584329 52%, #3f2f1c 100%);
+  --brass-hi: #8a6c44;
+  --brass-txt: #3a2b17;
+  --brass-on: #fafaf6;
+  --eq-grad: linear-gradient(180deg, #b8733d 0%, #995826 52%, #7c4419 100%);
+  --eq-on: #ffffff;
+  --unit-grad: linear-gradient(180deg, #68533a 0%, #4d3c28 52%, #392c1d 100%);
+  --unit-on: #fafaf6;
+  --crimson-grad: linear-gradient(180deg, #9e2929 0%, #751a1a 100%);
+  --crimson-on: #ffffff;
+  --text: #0b0c0e;
+  --muted: #3e454f;
+  --key-grad: linear-gradient(180deg, #f6f7f9 0%, #d8dce2 100%);
+  --key-fn-grad: linear-gradient(180deg, #e7eaef 0%, #cfd4dc 100%);
+  --key-shadow: 0 3px 0 #8c94a0, 0 5px 9px rgba(15,20,28,0.18), inset 0 1px 0 rgba(255,255,255,0.95);
+  --key-shadow-press: 0 1px 0 #8c94a0, 0 2px 3px rgba(15,20,28,0.15), inset 0 1px 2px rgba(0,0,0,0.12);
+  --card-shadow: 0 4px 12px rgba(15,20,28,0.14), inset 0 1px 0 rgba(255,255,255,0.92);
+  --oled-shadow: inset 0 3px 8px rgba(15,20,28,0.22), inset 0 0 0 1px rgba(15,20,28,0.24), 0 1px 0 rgba(255,255,255,0.9);
+  --tick: rgba(11,12,14,0.45);
+  --tick-maj: rgba(11,12,14,0.88);
+  --divider: rgba(15,20,28,0.14);
+  --grid-line: rgba(15,20,28,0.08);
+  --ok: #1b6e35;
+  --err: #a81c1c;
+}
+
+/* Easter Egg #10: Night-Ops Low-Light Tactical Glow */
+[data-night-ops="1"] {
+  --bg: #0c0606;
+  --bg-2: #120808;
+  --surface: linear-gradient(180deg, #1b0b0b 0%, #110606 100%);
+  --surface-flat: #150808;
+  --oled: #070202;
+  --oled-card: #120505;
+  --well: #090303;
+  --border-frame: rgba(255,72,56,0.34);
+  --brass-grad: linear-gradient(180deg, #c93b2b 0%, #992217 55%, #6e140c 100%);
+  --brass-txt: #ff6b4a;
+  --brass-on: #140404;
+  --eq-grad: linear-gradient(180deg, #c93b2b 0%, #8f1d13 100%);
+  --unit-grad: linear-gradient(180deg, #b53526 0%, #7d1a10 100%);
+  --text: #ff9e85;
+  --muted: #b05c4a;
+  --key-grad: linear-gradient(180deg, #240d0d 0%, #160707 100%);
+  --key-fn-grad: linear-gradient(180deg, #1c0909 0%, #120505 100%);
+  --tick: rgba(255,95,70,0.4);
+  --tick-maj: rgba(255,115,82,0.85);
+}
+
+/* Easter Egg #6: Architectural Drafting Blueprint Grid */
+[data-blueprint="1"] body {
+  background-image:
+    linear-gradient(to right, rgba(214,178,111,0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214,178,111,0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(214,178,111,0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214,178,111,0.16) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background-color: var(--bg);
+  background-image: var(--sheen);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* Sticky Top Bar */
+.top {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-lo);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+}
+.top-in {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 8px 0 4px;
+  border-radius: 8px;
+}
+.back svg { width: 18px; height: 18px; color: var(--brass-txt); }
+.top h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass-txt);
+  text-align: center;
+  flex: 1;
+  white-space: nowrap;
+}
+.theme-sw {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--brass-txt);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 4px;
+  font: inherit;
+}
+.theme-sw svg { width: 18px; height: 18px; }
+.sw-track {
+  width: 42px; height: 24px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--border-lo);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), 0 1px 0 var(--border-hi);
+  position: relative;
+  display: inline-block;
+}
+.sw-knob {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--brass-grad);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  transition: transform 0.16s ease;
+}
+[data-theme="sun"] .sw-knob { transform: translateX(18px); }
+
+/* 3-Segment Machined Tab Bar */
+.tabs {
+  position: sticky;
+  top: calc(max(8px, env(safe-area-inset-top)) + 61px);
+  z-index: 25;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border-lo);
+  padding: 6px 10px 7px;
+}
+.tabs .in {
+  max-width: 480px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--well);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border-lo);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.45), 0 1px 0 var(--border-hi);
+}
+.tabs button {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  min-height: 44px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.tabs button[aria-selected="true"] {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+  border-top-color: rgba(255,255,255,0.35);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+}
+
+/* Horizontal Swipe Track */
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar { display: none; }
+.page {
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: 10px 10px max(24px, env(safe-area-inset-bottom));
+}
+.page > .in {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* Machined Cards */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: var(--card-shadow);
+}
+.card-title {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass-txt);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Recessed OLED Display */
+.oled {
+  position: relative;
+  background: var(--oled);
+  border-radius: 11px;
+  padding: 8px 12px 10px;
+  box-shadow: var(--oled-shadow);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: transform 0.35s ease;
+}
+.oled.flipped {
+  transform: rotate(180deg);
+}
+.ruler-svg {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin-bottom: 4px;
+}
+.ruler-svg.bot {
+  margin-top: 6px;
+  margin-bottom: 0;
+  display: none;
+}
+[data-theme="sun"] .ruler-svg.bot { display: block; }
+
+/* Easter Egg #2 Vernier Shimmer */
+.oled.vernier-glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 20%, rgba(231,201,143,0.38) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: vernierSweep 1.3s ease-in-out forwards;
+  pointer-events: none;
+}
+@keyframes vernierSweep {
+  to { transform: translateX(120%); }
+}
+
+/* Easter Egg #4 Morse LED in bezel */
+.morse-led {
+  position: absolute;
+  top: 8px; right: 10px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #3a2b12;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.morse-led.active { opacity: 1; }
+.morse-led.lit {
+  background: #f5cf7a;
+  box-shadow: 0 0 10px 3px rgba(245,207,122,0.85);
+}
+
+.expr {
+  min-height: 18px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.expr::-webkit-scrollbar { display: none; }
+
+.entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 62px;
+  margin: 2px 0 4px;
+}
+.memflag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--brass-grad);
+  color: var(--brass-on);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  align-self: flex-start;
+  margin-top: 6px;
+}
+.entry {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.08;
+  text-align: right;
+  word-break: break-word;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.06em;
+}
+/* Stacked vertical fraction inside readout */
+.sfrac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  font-size: 0.46em;
+  line-height: 1.05;
+  margin: 0 0.06em 0 0.14em;
+  position: relative;
+  top: -0.04em;
+}
+.sfrac .num {
+  padding: 0 0.14em 0.06em;
+  border-bottom: 2px solid currentColor;
+}
+.sfrac .slash {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sfrac .den {
+  padding: 0.08em 0.14em 0;
+}
+
+.oled-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+.sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+.sub::-webkit-scrollbar { display: none; }
+.prec-badge {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--brass-txt);
+  color: var(--brass-txt);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.err {
+  color: var(--err);
+  font-size: 12px;
+  min-height: 0;
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Compact Horizontal Fraction Rail */
+.frac-rail {
+  display: flex;
+  overflow-x: auto;
+  gap: 0;
+  background: var(--well);
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 9px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.45);
+}
+.frac-rail::-webkit-scrollbar { display: none; }
+.frac-rail button {
+  appearance: none;
+  flex: 0 0 auto;
+  min-width: 48px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--divider);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 8px;
+}
+.frac-rail button:last-child { border-right: none; }
+.frac-rail button.hi { color: var(--brass-txt); }
+.frac-rail button:active {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+}
+
+/* Sculpted 3D Hardware Keypad */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.keys button {
+  appearance: none;
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 9px;
+  background: var(--key-grad);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  min-height: 50px;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: var(--key-shadow);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.keys button:active {
+  transform: translateY(2px);
+  box-shadow: var(--key-shadow-press);
+}
+.keys button.fn {
+  background: var(--key-fn-grad);
+  font-size: 15px;
+  color: var(--muted);
+}
+.keys button.op {
+  background: var(--key-fn-grad);
+  color: var(--brass-txt);
+  font-size: 21px;
+}
+.keys button.unit {
+  background: var(--unit-grad);
+  color: var(--unit-on);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-top-color: rgba(255,255,255,0.38);
+}
+.keys button.slash-key {
+  background: var(--key-fn-grad);
+  color: var(--brass-txt);
+  font-size: 18px;
+}
+.keys button.danger {
+  background: var(--crimson-grad);
+  color: var(--crimson-on);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-top-color: rgba(255,255,255,0.22);
+}
+.keys button.eq {
+  background: var(--eq-grad);
+  color: var(--eq-on);
+  font-size: 24px;
+  font-weight: 800;
+  border-top-color: rgba(255,255,255,0.4);
+}
+
+/* Memory + Copy Strip */
+.mem {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+.mem button {
+  appearance: none;
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 8px;
+  background: var(--key-fn-grad);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 44px;
+  cursor: pointer;
+  box-shadow: var(--key-shadow);
+}
+.mem button:active { transform: translateY(2px); box-shadow: var(--key-shadow-press); }
+.mem button.brass-sm {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+}
+
+/* Tactile Action Buttons */
+.btnrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.btnrow.single { grid-template-columns: 1fr; }
+.hw-btn {
+  appearance: none;
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 10px;
+  background: var(--key-grad);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0 14px;
+  cursor: pointer;
+  box-shadow: var(--key-shadow);
+  transition: transform 0.06s ease;
+}
+.hw-btn:active { transform: translateY(2px); box-shadow: var(--key-shadow-press); }
+.hw-btn.primary {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+  border-top-color: rgba(255,255,255,0.4);
+}
+
+/* Running Tape */
+.tape {
+  max-height: 190px;
+  overflow-y: auto;
+  background: var(--oled);
+  border-radius: 9px;
+  padding: 6px;
+  box-shadow: var(--oled-shadow);
+}
+.tape .empty {
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.tape .ln {
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.tape .ln:last-child { border-bottom: none; }
+.tape .ln.res { color: var(--brass-txt); font-weight: 700; }
+.tape .v { color: var(--muted); font-size: 11.5px; }
+
+/* Machined Input Wells */
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.well-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.well-field label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.well-input, select.well-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-lo);
+  background: var(--well);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.45), 0 1px 0 var(--border-hi);
+}
+.well-input:focus {
+  outline: 2px solid var(--brass-txt);
+  outline-offset: -1px;
+}
+
+/* Spec Readout Plates (2x2 Grid) */
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.rc {
+  background: var(--oled-card);
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 9px;
+  padding: 10px;
+  text-align: center;
+}
+.rc.hero {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+  border-top-color: rgba(255,255,255,0.42);
+}
+.rc.send { cursor: pointer; }
+.rc .k {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin-bottom: 4px;
+}
+.rc.hero .k { color: rgba(20,18,14,0.78); }
+[data-theme="sun"] .rc.hero .k { color: rgba(250,250,246,0.82); }
+.rc .v {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+}
+.rc.hero .v { color: var(--brass-on); }
+.rc .v2 {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.rc.hero .v2 { color: rgba(20,18,14,0.78); }
+[data-theme="sun"] .rc.hero .v2 { color: rgba(250,250,246,0.82); }
+
+/* ===================== PAGE 2: JOBSITE DIRECTORY & OPEN VIEW ===================== */
+.search-box {
+  position: relative;
+  margin-bottom: 10px;
+}
+.search-box svg {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 17px; height: 17px;
+  color: var(--brass-txt);
+  pointer-events: none;
+}
+.search-box input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 38px 10px 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-lo);
+  background: var(--well);
+  color: var(--text);
+  font-size: 14px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.48), 0 1px 0 var(--border-hi);
+}
+.search-box input::placeholder { color: var(--muted); }
+.search-clear {
+  position: absolute;
+  right: 4px; top: 50%;
+  transform: translateY(-50%);
+  width: 38px; height: 38px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.pills {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.pills::-webkit-scrollbar { display: none; }
+.pills button {
+  appearance: none;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  background: var(--key-fn-grad);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pills button[aria-pressed="true"] {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+  border-top-color: rgba(255,255,255,0.4);
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.calc-tile {
+  position: relative;
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 13px;
+  padding: 15px 10px 14px;
+  min-height: 126px;
+  cursor: pointer;
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+  transition: transform 0.08s ease;
+}
+.calc-tile::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--border-frame);
+  border-radius: 9px;
+  pointer-events: none;
+}
+.calc-tile:active { transform: translateY(2px); }
+.calc-tile .ct-ico {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+}
+.calc-tile .ct-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+.calc-tile .ct-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.no-hits {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Open Calculator Sub-Header & Machined Rows */
+.open-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
+}
+.open-back {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--key-fn-grad);
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 11px;
+  cursor: pointer;
+}
+.open-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass-txt);
+  text-align: center;
+  flex: 1;
+}
+.open-ico {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+}
+.p2-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.p2-row {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 8px;
+  align-items: center;
+}
+.p2-row .p2-lbl {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--oled-card);
+  border: 1px solid var(--border-lo);
+  border-top-color: var(--border-hi);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.p2-toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--oled-card);
+  border: 1px solid var(--border-lo);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.p2-toggle input { width: 20px; height: 20px; accent-color: #b58c47; }
+
+.lineitems {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.lineitems td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--text);
+}
+.lineitems td.n { text-align: right; color: var(--brass-txt); font-weight: 700; }
+
+/* ===================== PAGE 3: RADIUS & BLUEPRINT SVG ===================== */
+.seg3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  background: var(--well);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-lo);
+  margin-bottom: 10px;
+}
+.seg3 button {
+  appearance: none;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 44px;
+  cursor: pointer;
+}
+.seg3 button[aria-pressed="true"] {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+}
+.rad-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rmode-pills {
+  display: inline-flex;
+  gap: 5px;
+}
+.rmode-pills button {
+  appearance: none;
+  border: 1px solid var(--border-lo);
+  background: var(--key-fn-grad);
+  color: var(--muted);
+  border-radius: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.rmode-pills button[aria-pressed="true"] {
+  background: var(--brass-grad);
+  color: var(--brass-on);
+}
+.blueprint-well {
+  background: var(--oled);
+  border: 1px solid var(--border-frame);
+  border-radius: 11px;
+  padding: 6px;
+  margin-bottom: 10px;
+  box-shadow: var(--oled-shadow);
+}
+.blueprint-well svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.layout-wrap {
+  overflow-x: auto;
+  margin-top: 10px;
+  background: var(--oled);
+  border-radius: 9px;
+  border: 1px solid var(--border-frame);
+  padding: 8px;
+}
+.layout-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass-txt);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin-bottom: 6px;
+}
+table.layout {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+table.layout th, table.layout td {
+  padding: 6px 5px;
+  text-align: center;
+  border-bottom: 1px solid var(--divider);
+}
+table.layout th {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+.msg {
+  font-size: 12px;
+  margin: 6px 0 0;
+  min-height: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.msg.ok { color: var(--ok); }
+.msg.err { color: var(--err); }
+
+/* ===================== FOOTER SERIAL PLATE & EASTER EGGS ===================== */
+.foot {
+  max-width: 480px;
+  margin: 4px auto 0;
+  padding: 8px 12px max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border-top: 1px solid var(--divider);
+}
+.serial-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 7px;
+  background: var(--well);
+  border: 1px solid var(--border-frame);
+  color: var(--brass-txt);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.serial-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--brass-txt);
+}
+
+/* Easter Egg Toast / Plaque Overlay */
+.egg-overlay {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(370px, calc(100vw - 24px));
+  z-index: 90;
+  background: linear-gradient(180deg, #22262e 0%, #14171c 100%);
+  border: 1.5px solid #c9a35a;
+  border-radius: 14px;
+  padding: 14px 15px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.14);
+  color: #f3ede0;
+}
+.egg-overlay[hidden] { display: none; }
+.egg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.egg-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d8b574;
+}
+.egg-close {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(216,181,116,0.4);
+  color: #d8b574;
+  border-radius: 7px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.egg-body {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f3ede0;
+}
+.egg-plaque {
+  background: linear-gradient(180deg, #d8b574 0%, #b58c47 55%, #8e692c 100%);
+  color: #14120e;
+  border-radius: 9px;
+  padding: 12px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border: 1px solid #f0d7a2;
+}
+.egg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+.egg-table td {
+  padding: 3px 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.egg-table td.g { color: #d8b574; font-weight: 700; }
+
+/* Easter Egg Vault Drawer */
+.vault-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(0,0,0,0.68);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.vault-backdrop[hidden] { display: none; }
+.vault-drawer {
+  width: min(460px, 100%);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top: 2px solid var(--brass-txt);
+  border-radius: 18px 18px 0 0;
+  padding: 16px 14px max(22px, env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+}
+.vault-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+.vault-item {
+  appearance: none;
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--oled-card);
+  border: 1px solid var(--border-lo);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.vault-item.today {
+  border-color: var(--brass-txt);
+}
+.vault-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--brass-grad);
+  color: var(--brass-on);
+}
+
+[hidden] { display: none !important; }
 
 </style>
 </head>
 <body>
-<div class="top">
-  <a class="back" href="../../index.html">‹ All apps</a>
-  <h1>📐 Jobsite Calculator</h1>
-</div>
-<nav class="tabs" role="tablist" aria-label="Pages">
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="../../index.html" aria-label="Back to Field Hub">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Hub</span>
+    </a>
+    <h1>JOBSITE CALC</h1>
+    <button type="button" class="theme-sw" id="themeToggle" aria-label="Toggle Dark or Sunlight mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span class="sw-track"><span class="sw-knob"></span></span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Calculator Pages">
   <div class="in">
-    <button role="tab" id="tab0" aria-selected="true">1. Tape Calc</button>
-    <button role="tab" id="tab1" aria-selected="false">2. Jobsite</button>
-    <button role="tab" id="tab2" aria-selected="false">3. Radius</button>
+    <button type="button" role="tab" id="tab0" aria-selected="true">1. Tape</button>
+    <button type="button" role="tab" id="tab1" aria-selected="false">2. Jobsite</button>
+    <button type="button" role="tab" id="tab2" aria-selected="false">3. Radius</button>
   </div>
 </nav>
-<div class="track" id="track">
 
-  <!-- ============ PAGE 1: TAPE ============ -->
+<div class="track" id="track">
+  <!-- ============ PAGE 1: TAPE CALC ============ -->
   <section class="page" data-page="0" role="tabpanel" aria-label="Tape Calc">
     <div class="in">
       <div class="card">
-        <div class="disp">
+        <div class="oled" id="oled-disp">
+          <div class="morse-led" id="morse-led" aria-hidden="true"></div>
+          <svg class="ruler-svg" id="ruler-top" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div class="expr" id="expr"></div>
-          <div class="entry"><span class="memflag" id="memflag" hidden></span><span id="entry">0</span></div>
-          <div class="sub" id="sub"></div>
+          <div class="entry-row">
+            <span class="memflag" id="memflag" hidden>M</span>
+            <div class="entry" id="entry" data-raw="0">0</div>
+          </div>
+          <div class="oled-foot">
+            <div class="sub" id="sub">0 in | 0 mm</div>
+            <button type="button" class="prec-badge" id="prec-badge" title="Tap to cycle precision">1/16"</button>
+          </div>
           <div class="err" id="err"></div>
+          <svg class="ruler-svg bot" id="ruler-bot" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
-        <div class="chips prec" role="group" aria-label="Precision">
-          <button data-mode="16">1/16"</button>
-          <button data-mode="32">1/32"</button>
-          <button data-mode="8">1/8"</button>
-          <button data-mode="decin">Dec in</button>
-          <button data-mode="decft">Dec ft</button>
+
+        <div class="frac-rail" aria-label="Quick Fractions">
+          <button type="button" data-fr="1/16">1/16</button>
+          <button type="button" class="hi" data-fr="1/8">1/8</button>
+          <button type="button" data-fr="3/16">3/16</button>
+          <button type="button" class="hi" data-fr="1/4">1/4</button>
+          <button type="button" data-fr="5/16">5/16</button>
+          <button type="button" class="hi" data-fr="3/8">3/8</button>
+          <button type="button" data-fr="7/16">7/16</button>
+          <button type="button" class="hi" data-fr="1/2">1/2</button>
+          <button type="button" data-fr="9/16">9/16</button>
+          <button type="button" class="hi" data-fr="5/8">5/8</button>
+          <button type="button" data-fr="11/16">11/16</button>
+          <button type="button" class="hi" data-fr="3/4">3/4</button>
+          <button type="button" data-fr="13/16">13/16</button>
+          <button type="button" class="hi" data-fr="7/8">7/8</button>
+          <button type="button" data-fr="15/16">15/16</button>
         </div>
-        <div class="fracs" aria-label="Fractions">
-          <button data-fr="1/16">1/16</button><button data-fr="1/8">1/8</button><button data-fr="3/16">3/16</button><button data-fr="1/4">1/4</button><button data-fr="5/16">5/16</button>
-          <button data-fr="3/8">3/8</button><button data-fr="7/16">7/16</button><button data-fr="1/2">1/2</button><button data-fr="9/16">9/16</button><button data-fr="5/8">5/8</button>
-          <button data-fr="11/16">11/16</button><button data-fr="3/4">3/4</button><button data-fr="13/16">13/16</button><button data-fr="7/8">7/8</button><button data-fr="15/16">15/16</button>
-        </div>
+
         <div class="keys">
-          <button class="fn" data-par="(">(</button><button class="fn" data-par=")">)</button><button class="danger" id="k-ce">CE</button><button class="danger" id="k-ac">AC</button><button class="fn" id="k-back">⌫</button>
-          <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="op" data-op="/">÷</button><button class="unit" data-u="'">FT ′</button>
-          <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button class="op" data-op="*">×</button><button class="unit" data-u="&quot;">IN ″</button>
-          <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button class="op" data-op="-">−</button><button class="unit" id="k-slash">/</button>
-          <button data-d="0">0</button><button data-d=".">.</button><button class="fn" id="k-sign">±</button><button class="op" data-op="+">+</button><button class="eq" id="k-eq">=</button>
+          <button type="button" class="fn" data-par="(">(</button>
+          <button type="button" class="fn" data-par=")">)</button>
+          <button type="button" class="fn" id="k-ce">CE</button>
+          <button type="button" class="danger" id="k-ac">AC</button>
+          <button type="button" class="fn" id="k-back" aria-label="Backspace">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M18 9l-6 6M12 9l6 6"/></svg>
+          </button>
+
+          <button type="button" data-d="7">7</button>
+          <button type="button" data-d="8">8</button>
+          <button type="button" data-d="9">9</button>
+          <button type="button" class="op" data-op="/">&#247;</button>
+          <button type="button" class="unit" data-u="'">FT</button>
+
+          <button type="button" data-d="4">4</button>
+          <button type="button" data-d="5">5</button>
+          <button type="button" data-d="6">6</button>
+          <button type="button" class="op" data-op="*">&#215;</button>
+          <button type="button" class="unit" data-u="&quot;">IN</button>
+
+          <button type="button" data-d="1">1</button>
+          <button type="button" data-d="2">2</button>
+          <button type="button" data-d="3">3</button>
+          <button type="button" class="op" data-op="-">&#8722;</button>
+          <button type="button" class="slash-key" id="k-slash">/</button>
+
+          <button type="button" data-d="0">0</button>
+          <button type="button" data-d=".">.</button>
+          <button type="button" class="fn" id="k-sign">&#177;</button>
+          <button type="button" class="op" data-op="+">+</button>
+          <button type="button" class="eq" id="k-eq">=</button>
         </div>
+
         <div class="mem">
-          <button data-mem="MC">MC</button><button data-mem="MR">MR</button><button data-mem="M-">M−</button><button data-mem="M+">M+</button>
+          <button type="button" data-mem="MC">MC</button>
+          <button type="button" data-mem="MR">MR</button>
+          <button type="button" data-mem="M-">M&#8722;</button>
+          <button type="button" data-mem="M+">M+</button>
+          <button type="button" class="brass-sm" id="k-copy">COPY</button>
         </div>
-        <p class="hint" style="margin-top:8px">Type a number, then FT or IN. No unit on + or − means inches. A plain number on × or ÷ is a count. × and ÷ go before + and −.</p>
-        <div class="btnrow"><button id="k-copy">Copy</button></div>
         <p class="msg" id="tape-msg"></p>
       </div>
 
       <div class="card">
-        <h3>Running Tape</h3>
+        <h2 class="card-title">Running Tape</h2>
         <div class="tape" id="tape"></div>
-        <p class="hint" style="margin-top:6px">Tap a line to put its value in the entry.</p>
-        <div class="btnrow"><button id="k-tape-clear">Clear Tape</button></div>
+        <div class="btnrow single">
+          <button type="button" class="hw-btn" id="k-tape-clear">Clear Tape</button>
+        </div>
       </div>
 
       <div class="card">
-        <h3>Right Triangle / Pitch</h3>
-        <p class="hint">Enter any 2. Feet-inch-fractions OK, like 8' 4 1/2". A bare number is inches.</p>
+        <h2 class="card-title">Right Triangle &amp; Pitch</h2>
         <div class="grid2">
-          <div><label for="rt-rise">Rise</label><input id="rt-rise" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="e.g. 3'"></div>
-          <div><label for="rt-run">Run</label><input id="rt-run" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="e.g. 4'"></div>
-          <div><label for="rt-diag">Diagonal</label><input id="rt-diag" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="e.g. 5'"></div>
-          <div><label for="rt-pitch">Pitch (X/12)</label><input id="rt-pitch" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="e.g. 6"></div>
+          <div class="well-field"><label for="rt-rise">Rise</label><input class="well-input" id="rt-rise" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="3'"></div>
+          <div class="well-field"><label for="rt-run">Run</label><input class="well-input" id="rt-run" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="4'"></div>
+          <div class="well-field"><label for="rt-diag">Diagonal</label><input class="well-input" id="rt-diag" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="5'"></div>
+          <div class="well-field"><label for="rt-pitch">Pitch (X/12)</label><input class="well-input" id="rt-pitch" inputmode="text" autocapitalize="off" autocomplete="off" placeholder="6"></div>
         </div>
         <p class="msg err" id="rt-msg"></p>
         <div id="rt-out"></div>
-        <div class="btnrow"><button id="rt-send">Send Diagonal to Tape</button><button id="rt-clear">Clear</button></div>
+        <div class="btnrow">
+          <button type="button" class="hw-btn primary" id="rt-send">Send to Tape</button>
+          <button type="button" class="hw-btn" id="rt-clear">Clear</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ PAGE 2: JOBSITE ============ -->
-  <section class="page" data-page="1" role="tabpanel" aria-label="Jobsite">
+  <!-- ============ PAGE 2: JOBSITE ESTIMATORS ============ -->
+  <section class="page" data-page="1" role="tabpanel" aria-label="Jobsite Estimators">
     <div class="in">
-      <h2>Jobsite Estimators</h2>
-      <p class="hint">Pick a group. Tap a calculator to open it. Results update as you type.</p>
-      <div class="pills" id="cat-pills"></div>
-      <div id="calc-list"></div>
-      <p class="hint">Math from EstimatorSuite construction-calculators (MIT License, © 2026 EstimatorSuite). Cost figures are the source's 2026 US estimates.</p>
+      <div id="p2-dir">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="search" id="calc-search" placeholder="Search 42 calculators..." autocomplete="off" autocapitalize="off">
+          <button type="button" class="search-clear" id="calc-search-clear" hidden aria-label="Clear search">&times;</button>
+        </div>
+        <div class="pills" id="cat-pills" role="group" aria-label="Categories"></div>
+        <div class="calc-grid" id="calc-grid"></div>
+        <p class="hint">Math: EstimatorSuite construction-calculators (MIT License, &copy; 2026 EstimatorSuite).</p>
+      </div>
+
+      <div id="p2-open" hidden>
+        <div class="card">
+          <div class="open-head">
+            <button type="button" class="open-back" id="p2-back">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              All Tools
+            </button>
+            <h2 class="open-title" id="p2-open-title">TOOL</h2>
+            <div class="open-ico" id="p2-open-ico" aria-hidden="true"></div>
+          </div>
+
+          <div class="oled">
+            <svg class="ruler-svg" id="ruler-p2" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="p2-results"></div>
+          </div>
+
+          <div class="p2-fields" id="p2-fields"></div>
+
+          <div class="btnrow">
+            <button type="button" class="hw-btn primary" id="p2-copy">Copy Specs</button>
+            <button type="button" class="hw-btn" id="p2-reset">Reset</button>
+          </div>
+          <p class="msg" id="p2-msg"></p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ============ PAGE 3: RADIUS ============ -->
-  <section class="page" data-page="2" role="tabpanel" aria-label="Radius">
+  <!-- ============ PAGE 3: RADIUS & ARCH ============ -->
+  <section class="page" data-page="2" role="tabpanel" aria-label="Radius and Arch">
     <div class="in">
-      <h2>Radius, Arch &amp; Curve</h2>
-      <div class="chips">
-        <button data-rmode="16" aria-pressed="true">1/16"</button>
-        <button data-rmode="32" aria-pressed="false">1/32"</button>
-      </div>
-      <p class="hint">Inputs take feet-inch-fractions, like 3' 6" or 42 1/2". A bare number is inches.</p>
-
       <div class="card">
-        <h3>A. Chord + Rise (scribe an arch)</h3>
-        <div class="grid2">
-          <div><label for="a-chord">Chord width</label><input id="a-chord" autocapitalize="off" autocomplete="off" placeholder="e.g. 36"></div>
-          <div><label for="a-rise">Arch rise</label><input id="a-rise" autocapitalize="off" autocomplete="off" placeholder="e.g. 4"></div>
+        <div class="rad-top-row">
+          <h2 class="card-title" style="margin:0">Radius &amp; Arch Layout</h2>
+          <div class="rmode-pills" role="group" aria-label="Radius Precision">
+            <button type="button" data-rmode="16" aria-pressed="true">1/16"</button>
+            <button type="button" data-rmode="32" aria-pressed="false">1/32"</button>
+          </div>
         </div>
-        <p class="msg err" id="a-msg"></p>
-        <div id="a-svg"></div>
-        <div id="a-out"></div>
-        <h3 style="margin-top:12px">Layout Offset Table</h3>
-        <div class="grid2">
-          <div><label for="a-step">Stations</label><select id="a-step"><option value="2">Every 2"</option><option value="4">Every 4"</option><option value="6">Every 6"</option><option value="12">Every 12"</option><option value="div">Equal divisions</option></select></div>
-          <div id="a-div-wrap" hidden><label for="a-div">Divisions</label><input id="a-div" inputmode="numeric" value="8"></div>
-        </div>
-        <div id="a-table"></div>
-        <div class="btnrow"><button id="a-copy">Copy Table</button><button id="a-reset">Reset</button></div>
-      </div>
 
-      <div class="card">
-        <h3>B. Radius + Angle (or Arc Length)</h3>
-        <label for="b-radius">Radius</label><input id="b-radius" autocapitalize="off" autocomplete="off" placeholder="e.g. 24">
-        <div class="grid2">
-          <div><label for="b-angle">Central angle (°)</label><input id="b-angle" inputmode="decimal" autocomplete="off" placeholder="e.g. 90"></div>
-          <div><label for="b-arc">Or arc length</label><input id="b-arc" autocapitalize="off" autocomplete="off" placeholder="e.g. 37 11/16&quot;"></div>
+        <div class="seg3" role="group" aria-label="Radius Mode">
+          <button type="button" data-rmod="arch" aria-pressed="true">Arch</button>
+          <button type="button" data-rmod="sector" aria-pressed="false">Sector</button>
+          <button type="button" data-rmod="circle" aria-pressed="false">Circle</button>
         </div>
-        <p class="hint">If you fill the angle, the arc length is ignored.</p>
-        <p class="msg err" id="b-msg"></p>
-        <div id="b-out"></div>
-        <div class="btnrow"><button id="b-reset">Reset</button></div>
-      </div>
 
-      <div class="card">
-        <h3>C. Circle &amp; Curve Equal Spacing</h3>
-        <div class="grid2">
-          <div><label for="c-radius">Radius</label><input id="c-radius" autocapitalize="off" autocomplete="off" placeholder="e.g. 10"></div>
-          <div><label for="c-dia">Or diameter</label><input id="c-dia" autocapitalize="off" autocomplete="off" placeholder="e.g. 20"></div>
-          <div><label for="c-segs">Segments (N)</label><input id="c-segs" inputmode="numeric" autocomplete="off" placeholder="e.g. 8"></div>
-          <div><label for="c-spacing">Or max spacing</label><input id="c-spacing" autocapitalize="off" autocomplete="off" placeholder="e.g. 6"></div>
+        <div class="blueprint-well">
+          <svg id="rad-svg" viewBox="0 0 360 190" role="img" aria-label="Live radius blueprint diagram"></svg>
         </div>
-        <p class="hint">If you fill the radius, the diameter is ignored. If you fill segments, max spacing is ignored.</p>
-        <p class="msg err" id="c-msg"></p>
-        <div id="c-out"></div>
-        <div class="btnrow"><button id="c-reset">Reset</button></div>
+
+        <!-- Arch Panel -->
+        <div id="rm-arch">
+          <div class="grid2">
+            <div class="well-field"><label for="a-chord">Chord Width</label><input class="well-input" id="a-chord" value="3' 0&quot;" inputmode="text" autocomplete="off"></div>
+            <div class="well-field"><label for="a-rise">Arch Rise</label><input class="well-input" id="a-rise" value="4&quot;" inputmode="text" autocomplete="off"></div>
+            <div class="well-field">
+              <label for="a-step">Station Step</label>
+              <select class="well-input" id="a-step">
+                <option value="6" selected>Every 6"</option>
+                <option value="3">Every 3"</option>
+                <option value="12">Every 12"</option>
+                <option value="div">Equal Divisions</option>
+              </select>
+            </div>
+            <div class="well-field" id="a-div-wrap" hidden><label for="a-div">Divisions</label><input class="well-input" id="a-div" value="8" inputmode="numeric"></div>
+          </div>
+          <p class="msg err" id="a-msg"></p>
+          <div id="a-out"></div>
+          <div class="layout-wrap" id="a-table-wrap">
+            <div class="layout-head"><span>Station Offsets (From Chord)</span><span>(+) Above Chord</span></div>
+            <div id="a-table"></div>
+          </div>
+          <div class="btnrow">
+            <button type="button" class="hw-btn primary" id="a-copy">Copy Table</button>
+            <button type="button" class="hw-btn" id="a-reset">Reset</button>
+          </div>
+          <p class="msg" id="a-copy-msg"></p>
+        </div>
+
+        <!-- Sector Panel -->
+        <div id="rm-sector" hidden>
+          <div class="grid2">
+            <div class="well-field"><label for="b-radius">Radius</label><input class="well-input" id="b-radius" value="3' 6&quot;" inputmode="text" autocomplete="off"></div>
+            <div class="well-field"><label for="b-angle">Angle (deg)</label><input class="well-input" id="b-angle" value="90" inputmode="decimal" autocomplete="off"></div>
+            <div class="well-field"><label for="b-arc">Or Arc Length</label><input class="well-input" id="b-arc" placeholder="optional" inputmode="text" autocomplete="off"></div>
+            <div class="well-field"><label for="b-chord">Or Chord</label><input class="well-input" id="b-chord" placeholder="optional" inputmode="text" autocomplete="off"></div>
+          </div>
+          <p class="msg err" id="b-msg"></p>
+          <div id="b-out"></div>
+          <div class="btnrow single">
+            <button type="button" class="hw-btn" id="b-reset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Circle Panel -->
+        <div id="rm-circle" hidden>
+          <div class="grid2">
+            <div class="well-field"><label for="c-radius">Radius</label><input class="well-input" id="c-radius" value="2' 0&quot;" inputmode="text" autocomplete="off"></div>
+            <div class="well-field"><label for="c-dia">Or Diameter</label><input class="well-input" id="c-dia" placeholder="optional" inputmode="text" autocomplete="off"></div>
+            <div class="well-field"><label for="c-segs">Segments (N)</label><input class="well-input" id="c-segs" value="8" inputmode="numeric" autocomplete="off"></div>
+            <div class="well-field"><label for="c-spacing">Or Max Spacing</label><input class="well-input" id="c-spacing" placeholder="optional" inputmode="text" autocomplete="off"></div>
+          </div>
+          <p class="msg err" id="c-msg"></p>
+          <div id="c-out"></div>
+          <div class="btnrow single">
+            <button type="button" class="hw-btn" id="c-reset">Reset</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </div>
-<footer>© 2026 Bryan Bucholz · Works offline · Page 2 formulas: EstimatorSuite construction-calculators, MIT License</footer>
+
+<footer class="foot">
+  <span>&copy; 2026 Bryan Bucholz</span>
+  <button type="button" class="serial-btn" id="serial-btn" title="Tap for daily Easter egg; triple-tap for vault">
+    <span class="serial-dot"></span>
+    <span id="serial-text">CAL. SER. #01/10</span>
+  </button>
+</footer>
+
+<!-- Easter Egg Plaque Overlay -->
+<div class="egg-overlay" id="egg-overlay" hidden role="dialog" aria-label="Calibration Easter Egg">
+  <div class="egg-top">
+    <span class="egg-badge" id="egg-badge">EASTER EGG</span>
+    <button type="button" class="egg-close" id="egg-close" aria-label="Close">&times;</button>
+  </div>
+  <div class="egg-body" id="egg-body"></div>
+</div>
+
+<!-- Daily Easter Egg Vault Drawer -->
+<div class="vault-backdrop" id="egg-vault" hidden role="dialog" aria-label="Daily Easter Egg Vault">
+  <div class="vault-drawer">
+    <div class="egg-top">
+      <span class="egg-badge">DAILY EASTER EGG VAULT (10)</span>
+      <button type="button" class="egg-close" id="vault-close" aria-label="Close vault">&times;</button>
+    </div>
+    <p class="hint" style="margin:0 0 8px">Rotates automatically every local calendar day. Tap any egg to preview.</p>
+    <div class="vault-list" id="vault-list"></div>
+  </div>
+</div>
 
 <script>
 /* Jobsite Calculator core — pure functions (browser + Node). No network, no DOM. */
@@ -508,8 +1813,6 @@ root.JC = JC;
 
 </script>
 <script>
-/* EstimatorSuite construction-calculators — pure calculation functions, bundled unchanged from MIT source.
-   MIT License, Copyright (c) 2026 EstimatorSuite. https://github.com/estimatorsuite/construction-calculators */
 globalThis.EstimatorSuite = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -7031,7 +8334,46 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 
-/* ===================== Page swiper ===================== */
+/* ===================== Theme Sync (bryan-hub-theme) ===================== */
+const root = document.documentElement;
+const metaTheme = $('meta-theme-color');
+function applyTheme(t) {
+  t = (t === 'sun') ? 'sun' : 'dark';
+  root.setAttribute('data-theme', t);
+  if (metaTheme) metaTheme.setAttribute('content', t === 'sun' ? '#e4e6e9' : '#111316');
+  try { localStorage.setItem('bryan-hub-theme', t); } catch (e) {}
+  redrawCurrentRadiusSvg();
+}
+$('themeToggle').addEventListener('click', () => {
+  applyTheme(root.getAttribute('data-theme') === 'sun' ? 'dark' : 'sun');
+});
+window.addEventListener('storage', e => {
+  if (e.key === 'bryan-hub-theme' && (e.newValue === 'sun' || e.newValue === 'dark')) applyTheme(e.newValue);
+});
+
+/* ===================== SVG Ruler Ticks ===================== */
+function drawRuler(svgEl, invert) {
+  if (!svgEl) return;
+  let out = '';
+  const total = 64;
+  for (let i = 0; i <= total; i++) {
+    const x = (6 + (i / total) * 308).toFixed(2);
+    const maj = (i % 8 === 0);
+    const mid = (i % 4 === 0 && !maj);
+    const h = maj ? 11 : mid ? 7.5 : 4.5;
+    const y1 = invert ? 13 : 1;
+    const y2 = invert ? (13 - h) : (1 + h);
+    const stroke = maj ? 'var(--tick-maj)' : 'var(--tick)';
+    const sw = maj ? '1.3' : '0.85';
+    out += '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+  }
+  svgEl.innerHTML = out;
+}
+drawRuler($('ruler-top'), false);
+drawRuler($('ruler-bot'), true);
+drawRuler($('ruler-p2'), false);
+
+/* ===================== Page Swiper ===================== */
 const track = $('track');
 const tabs = [$('tab0'), $('tab1'), $('tab2')];
 let curPage = 0;
@@ -7041,27 +8383,53 @@ function goPage(i, smooth) {
   setTab(i);
 }
 tabs.forEach((t, i) => t.addEventListener('click', () => goPage(i, true)));
-let scrollT = null;
 track.addEventListener('scroll', () => {
+  if (!track.clientWidth) return;
   const i = Math.round(track.scrollLeft / track.clientWidth);
   if (i !== curPage && i >= 0 && i < 3) setTab(i);
 }, { passive: true });
 window.addEventListener('resize', () => goPage(curPage, false));
 window.JCPages = { goPage, get current() { return curPage; } };
 
-/* ===================== Page 1: Tape calculator ===================== */
+/* ===================== Copy Helper ===================== */
+function copyText(text, msgId) {
+  const done = ok => {
+    const m = $(msgId);
+    if (m) {
+      m.textContent = ok ? 'Copied to clipboard.' : 'Copy failed.';
+      m.className = 'msg ' + (ok ? 'ok' : 'err');
+      setTimeout(() => { m.textContent = ''; }, 2000);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => done(true), () => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); done(ok);
+  } catch (e) { done(false); }
+}
+
+/* ===================== Page 1: Tape Calculator ===================== */
+const MODES = ['16', '32', '8', 'decin', 'decft'];
+const MODE_LABELS = { '16': '1/16"', '32': '1/32"', '8': '1/8"', decin: 'Dec in', decft: 'Dec ft' };
 const T = {
-  tokens: [],        // committed tokens
-  entry: '',         // current typed entry
+  tokens: [],
+  entry: '',
   entryNeg: false,
   justEval: false,
-  result: null,      // last result {v, dim}
+  result: null,
   mode: LS.get('jc.mode', '16'),
   mem: LS.get('jc.mem', 0),
   tape: LS.get('jc.tape', []),
   err: ''
 };
-const OPSYM = { '+': '+', '-': '\u2212', '*': '\u00d7', '/': '\u00f7' };
+if (!MODES.includes(T.mode)) T.mode = '16';
+const OPSYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
 
 function entryParsed() {
   if (!T.entry) return null;
@@ -7070,15 +8438,8 @@ function entryParsed() {
   if (T.entryNeg) p.inches = -p.inches;
   return p;
 }
-function entryText() {
-  if (!T.entry) return '';
-  return (T.entryNeg ? '-' : '') + T.entry;
-}
-function tokText(tk) {
-  if (tk.t === 'num') return tk.text;
-  if (tk.t === 'op') return OPSYM[tk.v];
-  return tk.t;
-}
+function entryText() { return !T.entry ? '' : (T.entryNeg ? '-' : '') + T.entry; }
+function tokText(tk) { return tk.t === 'num' ? tk.text : tk.t === 'op' ? OPSYM[tk.v] : tk.t; }
 function exprText() { return T.tokens.map(tokText).join(' '); }
 
 function fmtVal(v, dim) {
@@ -7088,14 +8449,17 @@ function fmtVal(v, dim) {
   return JC.formatLength(v, T.mode);
 }
 function fmtValSub(v, dim) {
-  if (dim === 2) return JC.trimNum(v, 2) + ' sq in · ' + JC.trimNum(v * 645.16, 0) + ' sq mm';
+  if (dim === 2) return JC.trimNum(v, 2) + ' sq in | ' + JC.trimNum(v * 645.16, 0) + ' sq mm';
   if (dim !== 1) return '';
-  const parts = [];
-  if (T.mode !== 'decin') parts.push(JC.trimNum(v, 4) + ' in');
-  parts.push(JC.formatInchesOnly(v, T.mode === '32' ? '32' : '16') + ' total');
-  parts.push(JC.mm(v));
-  if (T.mode !== 'decft') parts.push(JC.trimNum(v / 12, 4) + ' ft');
-  return parts.join(' · ');
+  return JC.trimNum(v, 3) + ' in | ' + JC.mm(v);
+}
+
+/* Stacked vertical fraction HTML while preserving exact textContent (e.g. "7' 2 3/8"") */
+function renderStackedHTML(raw) {
+  const s = String(raw);
+  const m = s.match(/^(.*?)(\d+)\/(\d+)("?)$/);
+  if (!m) return esc(s);
+  return esc(m[1]) + '<span class="sfrac"><span class="num">' + esc(m[2]) + '</span><span class="slash">/</span><span class="den">' + esc(m[3]) + '</span></span>' + esc(m[4]);
 }
 
 function commitEntry() {
@@ -7107,14 +8471,9 @@ function commitEntry() {
   return true;
 }
 function openParens() { return T.tokens.filter(t => t.t === '(').length - T.tokens.filter(t => t.t === ')').length; }
-
 function currentTokens() {
   const tks = T.tokens.slice();
-  if (T.entry) {
-    const p = entryParsed();
-    if (p) tks.push({ t: 'num', v: p.inches, unit: p.unit, text: entryText() });
-  }
-  // auto-close open parentheses for live result
+  if (T.entry) { const p = entryParsed(); if (p) tks.push({ t: 'num', v: p.inches, unit: p.unit, text: entryText() }); }
   let open = tks.filter(t => t.t === '(').length - tks.filter(t => t.t === ')').length;
   while (open-- > 0) tks.push({ t: ')' });
   while (tks.length && tks[tks.length - 1].t === 'op') tks.pop();
@@ -7123,35 +8482,43 @@ function currentTokens() {
 }
 
 function render() {
-  $('expr').textContent = exprText() + (T.tokens.length ? ' ' : '') + (T.justEval ? '' : '');
-  let main = '', sub = '';
+  $('expr').textContent = exprText();
+  let main = '', sub = '0 in | 0 mm';
   T.err = T.err || '';
   if (T.entry) {
     main = entryText();
     const p = entryParsed();
-    if (p) sub = (p.unit ? '' : 'plain number · ') + JC.formatLength(p.inches, T.mode === 'decft' ? '16' : T.mode) + ' · ' + JC.mm(p.inches);
-    else sub = '…';
+    if (p) sub = JC.trimNum(p.inches, 3) + ' in | ' + JC.mm(p.inches);
+    else sub = '...';
   } else if (T.result) {
     main = fmtVal(T.result.v, T.result.dim);
-    sub = fmtValSub(T.result.v, T.result.dim);
+    sub = fmtValSub(T.result.v, T.result.dim) || (T.result.dim === 0 ? 'count' : '');
   } else {
     main = '0';
   }
   $('memflag').hidden = !(T.mem && Math.abs(T.mem) > 0);
-  $('entry').textContent = main;
+  $('memflag').textContent = 'M ' + JC.formatLength(T.mem, T.mode);
+  const el = $('entry');
+  el.dataset.raw = main;
+  el.innerHTML = renderStackedHTML(main);
+  el.style.fontSize = main.length > 13 ? '28px' : main.length > 10 ? '33px' : '38px';
   $('sub').textContent = sub;
+  $('prec-badge').textContent = MODE_LABELS[T.mode] || '1/16"';
   $('err').textContent = T.err;
   renderTape();
   LS.set('jc.mode', T.mode);
 }
+
 function renderTape() {
   const box = $('tape');
-  if (!T.tape.length) { box.innerHTML = '<div class="empty">Tape is empty. Each entry shows here with the running total.</div>'; return; }
-  box.innerHTML = T.tape.map((l, i) => '<button class="ln' + (l.res ? ' res' : '') + '" data-i="' + i + '"><span><span class="op">' + esc(l.op || '') + '</span> ' + esc(l.text) + '</span><span class="v muted">' + esc(l.run || '') + '</span></button>').join('');
+  if (!T.tape.length) { box.innerHTML = '<div class="empty">Tape is empty. Tap any entry to recall.</div>'; return; }
+  box.innerHTML = T.tape.map((l, i) => {
+    const prevOp = i > 0 && T.tape[i - 1].nextOp && !l.res ? T.tape[i - 1].nextOp : (l.op || '');
+    return '<button type="button" class="ln' + (l.res ? ' res' : '') + '" data-i="' + i + '"><span>' + esc(prevOp ? prevOp + ' ' : '') + esc(l.text) + '</span><span class="v">' + esc(l.run || '') + '</span></button>';
+  }).join('');
   box.scrollTop = box.scrollHeight;
 }
 function tapePush(line) { T.tape.push(line); if (T.tape.length > 300) T.tape.shift(); LS.set('jc.tape', T.tape); }
-
 function runningTotal(tokens) {
   const tks = tokens.slice();
   let open = tks.filter(t => t.t === '(').length - tks.filter(t => t.t === ')').length;
@@ -7171,10 +8538,9 @@ function pressDigit(d) {
 }
 function pressUnit(u) {
   T.err = '';
-  if (T.justEval) { T.justEval = false; if (!T.entry && T.result && T.result.dim === 1) { T.tokens = []; } }
-  if (!T.entry && !T.justEval && T.result === null && T.tokens.length === 0) T.entry = '0';
+  if (T.justEval) { T.justEval = false; if (!T.entry && T.result && T.result.dim === 1) T.tokens = []; }
   if (!T.entry) T.entry = '0';
-  if (u === "'") { if (T.entry.includes("'")) return; if (/["\/]/.test(T.entry)) return; T.entry += "'"; }
+  if (u === "'") { if (T.entry.includes("'") || /["\/]/.test(T.entry)) return; T.entry += "'"; }
   else { if (T.entry.includes('"')) return; T.entry += '"'; }
   render();
 }
@@ -7188,8 +8554,7 @@ function pressSlash() {
 function pressFrac(fr) {
   T.err = '';
   if (T.justEval) { T.tokens = []; T.result = null; T.justEval = false; }
-  if (T.entry.includes('/') || T.entry.includes('"')) return;
-  if (/\.$/.test(T.entry)) return;
+  if (T.entry.includes('/') || T.entry.includes('"') || /\.$/.test(T.entry)) return;
   if (T.entry && /\d$/.test(T.entry) && !/'$/.test(T.entry)) T.entry += ' ' + fr;
   else T.entry += fr;
   render();
@@ -7197,21 +8562,19 @@ function pressFrac(fr) {
 function pressOp(op) {
   T.err = '';
   if (T.justEval) {
-    // continue from result
     T.tokens = T.result ? [{ t: 'num', v: T.result.v, unit: T.result.dim !== 0, text: fmtVal(T.result.v, T.result.dim) }] : [];
     T.justEval = false;
   }
   if (!commitEntry()) { render(); return; }
   const last = T.tokens[T.tokens.length - 1];
   if (!last || last.t === 'op' || last.t === '(') {
-    if (op === '-' && (!last || last.t === 'op' || last.t === '(')) { T.tokens.push({ t: 'op', v: '-' , unary: true }); render(); return; }
+    if (op === '-') { T.tokens.push({ t: 'op', v: '-', unary: true }); render(); return; }
     if (last && last.t === 'op') { T.tokens[T.tokens.length - 1] = { t: 'op', v: op }; render(); return; }
     return;
   }
   const rt = runningTotal(T.tokens);
   tapePush({ op: '', text: tokText(last.t === 'num' ? last : { t: 'num', text: '' }), run: rt ? '= ' + fmtVal(rt.v, rt.dim) : '', v: last.t === 'num' ? last.v : null });
   T.tokens.push({ t: 'op', v: op });
-  // fix tape op label: show operator on next line instead
   T.tape[T.tape.length - 1].nextOp = OPSYM[op];
   LS.set('jc.tape', T.tape);
   render();
@@ -7220,7 +8583,7 @@ function pressParen(p) {
   T.err = '';
   if (T.justEval) { T.tokens = []; T.result = null; T.justEval = false; }
   if (p === '(') {
-    if (T.entry) { if (!commitEntry()) { render(); return; } }
+    if (T.entry && !commitEntry()) { render(); return; }
     T.tokens.push({ t: '(' });
   } else {
     if (!commitEntry()) { render(); return; }
@@ -7233,6 +8596,7 @@ function pressParen(p) {
 }
 function pressEq() {
   T.err = '';
+  const rawEntered = T.entry.trim();
   if (!commitEntry()) { render(); return; }
   let open = openParens();
   while (open-- > 0) T.tokens.push({ t: ')' });
@@ -7247,6 +8611,9 @@ function pressEq() {
   T.tokens = [];
   T.justEval = true;
   render();
+  // Organic Easter Egg triggers
+  if (rawEntered === '5318008' || Math.round(r.v) === 5318008) triggerEgg(4);
+  else if (rawEntered === '3.14' || Math.abs(r.v - 3.14) < 1e-6 || Math.abs(r.v - Math.PI) < 0.002) triggerEgg(7);
 }
 function pressBack() {
   T.err = '';
@@ -7259,7 +8626,7 @@ function pressAC() { T.err = ''; T.entry = ''; T.entryNeg = false; T.tokens = []
 function pressSign() {
   T.err = '';
   if (T.entry) T.entryNeg = !T.entryNeg;
-  else if (T.result && (T.justEval || !T.tokens.length)) { T.result = { v: -T.result.v, dim: T.result.dim }; }
+  else if (T.result && (T.justEval || !T.tokens.length)) T.result = { v: -T.result.v, dim: T.result.dim };
   else if (T.tokens.length) {
     const last = T.tokens[T.tokens.length - 1];
     if (last.t === 'num') { last.v = -last.v; last.text = last.text.startsWith('-') ? last.text.slice(1) : '-' + last.text; }
@@ -7273,45 +8640,41 @@ function currentValue() {
 }
 function memOp(k) {
   T.err = '';
-  if (k === 'MC') { T.mem = 0; }
+  if (k === 'MC') T.mem = 0;
   else if (k === 'MR') {
     if (T.justEval) { T.tokens = []; T.result = null; T.justEval = false; }
-    T.entry = JC.trimNum(T.mem, 6); T.entryNeg = false;
-    if (T.mem < 0) { T.entry = JC.trimNum(-T.mem, 6); T.entryNeg = true; }
-    T.entry += '"';
+    T.entry = JC.trimNum(Math.abs(T.mem), 6) + '"';
+    T.entryNeg = T.mem < 0;
   } else {
     const c = currentValue();
-    if (!c) { render(); return; }
-    if (c.dim !== 1) { T.err = 'Memory holds lengths only'; render(); return; }
-    T.mem = k === 'M+' ? T.mem + c.v : T.mem - c.v;
+    if (!c) return;
+    T.mem += (k === 'M+' ? c.v : -c.v);
   }
   LS.set('jc.mem', T.mem);
   render();
-  $('memflag').textContent = 'M ' + JC.formatLength(T.mem, T.mode);
 }
 function recallTape(i) {
   const l = T.tape[i];
   if (!l || l.v === null || l.v === undefined) return;
-  if (l.dim !== undefined && l.dim !== 1) { T.err = 'Only lengths can go to the entry'; render(); return; }
   if (T.justEval) { T.tokens = []; T.result = null; T.justEval = false; }
   T.entry = JC.trimNum(Math.abs(l.v), 6) + '"';
   T.entryNeg = l.v < 0;
+  render();
+}
+function sendToTape(inches) {
+  goPage(0, true);
+  if (T.justEval) { T.tokens = []; T.result = null; T.justEval = false; }
+  T.entry = JC.trimNum(Math.abs(inches), 6) + '"';
+  T.entryNeg = inches < 0;
   T.err = '';
   render();
 }
 
-// tape operator labels: show the operator that followed each entry
-const _renderTape = renderTape;
-renderTape = function () {
-  const box = $('tape');
-  if (!T.tape.length) { box.innerHTML = '<div class="empty">Tape is empty. Each entry shows here with the running total.</div>'; return; }
-  box.innerHTML = T.tape.map((l, i) => {
-    const prev = T.tape[i - 1];
-    const opLabel = l.res ? '=' : (prev && !prev.res && prev.nextOp ? prev.nextOp : '');
-    return '<button class="ln' + (l.res ? ' res' : '') + '" data-i="' + i + '"><span><span class="op">' + esc(opLabel) + '</span> ' + esc(l.text) + '</span><span class="v muted">' + esc(l.run || '') + '</span></button>';
-  }).join('');
-  box.scrollTop = box.scrollHeight;
-};
+$('prec-badge').addEventListener('click', () => {
+  const idx = (MODES.indexOf(T.mode) + 1) % MODES.length;
+  T.mode = MODES[idx];
+  render();
+});
 
 document.querySelector('.page[data-page="0"]').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -7322,7 +8685,6 @@ document.querySelector('.page[data-page="0"]').addEventListener('click', e => {
   if (b.dataset.op) return pressOp(b.dataset.op);
   if (b.dataset.par) return pressParen(b.dataset.par);
   if (b.dataset.mem) return memOp(b.dataset.mem);
-  if (b.dataset.mode) { T.mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === T.mode ? 'true' : 'false')); return render(); }
   if (b.dataset.i !== undefined && b.classList.contains('ln')) return recallTape(+b.dataset.i);
   switch (b.id) {
     case 'k-slash': return pressSlash();
@@ -7332,40 +8694,18 @@ document.querySelector('.page[data-page="0"]').addEventListener('click', e => {
     case 'k-ac': return pressAC();
     case 'k-sign': return pressSign();
     case 'k-tape-clear': T.tape = []; LS.set('jc.tape', T.tape); return render();
-    case 'k-copy': return copyText($('entry').textContent + ($('sub').textContent ? '  (' + $('sub').textContent + ')' : ''), 'tape-msg');
+    case 'k-copy': return copyText(($('entry').dataset.raw || $('entry').textContent) + ($('sub').textContent ? '  (' + $('sub').textContent + ')' : ''), 'tape-msg');
   }
 });
-document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === T.mode ? 'true' : 'false'));
 
-function copyText(text, msgId) {
-  const done = ok => { const m = $(msgId); if (m) { m.textContent = ok ? 'Copied.' : 'Copy failed. Press and hold to copy.'; m.className = 'msg ' + (ok ? 'ok' : 'err'); setTimeout(() => { m.textContent = ''; }, 2000); } };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => fallbackCopy(text, done));
-  else fallbackCopy(text, done);
-}
-function fallbackCopy(text, done) {
-  try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); done(ok); } catch (e) { done(false); }
-}
-
-/* Send a length (in inches) to the tape entry */
-function sendToTape(inches, label) {
-  goPage(0, true);
-  if (T.justEval) { T.tokens = []; T.result = null; T.justEval = false; }
-  T.entry = JC.trimNum(Math.abs(inches), 6) + '"';
-  T.entryNeg = inches < 0;
-  T.err = '';
-  render();
-}
-
-/* ===================== Right triangle card ===================== */
-const RT = { order: [] };
+/* ===================== Right Triangle Card ===================== */
+const RT = { order: [], res: null };
 function rtRead(id) {
   const s = $(id).value.trim();
   if (!s) return null;
   if (id === 'rt-pitch') {
     const m = s.match(/^(\d+\.?\d*|\.\d+)\s*(?:\/\s*12)?$/);
     if (m) return parseFloat(m[1]);
-    const p = JC.parseLength(s);
-    return p ? p.inches : NaN;
   }
   const p = JC.parseLength(s);
   return p ? p.inches : NaN;
@@ -7373,29 +8713,32 @@ function rtRead(id) {
 function rtCalc() {
   const ids = { rise: 'rt-rise', run: 'rt-run', diag: 'rt-diag', pitch: 'rt-pitch' };
   const filled = Object.keys(ids).filter(k => $(ids[k]).value.trim() !== '');
-  // order: most recently edited first
   const ordered = RT.order.filter(k => filled.includes(k)).concat(filled.filter(k => !RT.order.includes(k)));
-  const msg = $('rt-msg');
-  msg.textContent = '';
-  if (ordered.length < 2) { $('rt-out').innerHTML = '<p class="hint">Enter any 2 values.</p>'; RT.res = null; return; }
+  $('rt-msg').textContent = '';
+  if (ordered.length < 2) { $('rt-out').innerHTML = '<p class="hint">Enter any 2 values (feet-inch-fractions OK).</p>'; RT.res = null; return; }
   const use = ordered.slice(0, 2);
   const inp = { rise: null, run: null, diag: null, pitch: null };
   for (const k of use) {
     const v = rtRead(ids[k]);
-    if (v === null || isNaN(v)) { msg.textContent = 'Cannot read ' + k + '.'; $('rt-out').innerHTML = ''; RT.res = null; return; }
+    if (v === null || isNaN(v)) { $('rt-msg').textContent = 'Cannot read ' + k + '.'; $('rt-out').innerHTML = ''; RT.res = null; return; }
     inp[k] = v;
   }
   const r = JC.rightTriangle(inp);
-  if (!r || r.error) { msg.textContent = r && r.error ? r.error : 'Enter any 2 values.'; $('rt-out').innerHTML = ''; RT.res = null; return; }
+  if (!r || r.error) { $('rt-msg').textContent = r && r.error ? r.error : 'Enter any 2 values.'; $('rt-out').innerHTML = ''; RT.res = null; return; }
   RT.res = r;
-  const L = (v) => JC.formatLength(v, T.mode === 'decft' || T.mode === 'decin' ? '16' : T.mode);
-  const cell = (k, label, main, sub, send) => '<div class="rc' + (send ? ' send' : '') + '"' + (send ? ' data-send="' + send + '"' : '') + '><div class="k">' + label + (use.includes(k) ? ' (entered)' : '') + '</div><div class="v">' + main + '</div><div class="v2">' + sub + '</div></div>';
+  const L = v => JC.formatLength(v, T.mode === 'decft' || T.mode === 'decin' ? '16' : T.mode);
+  const cell = (k, label, main, sub, send, hero) =>
+    '<div class="rc' + (hero ? ' hero' : '') + (send ? ' send' : '') + '"' + (send ? ' data-send="' + send + '"' : '') + '>' +
+    '<div class="k">' + label + '</div><div class="v">' + main + '</div><div class="v2">' + sub + '</div></div>';
   $('rt-out').innerHTML = '<div class="res-grid">' +
-    cell('rise', 'Rise', L(r.rise), JC.trimNum(r.rise, 3) + ' in · ' + JC.mm(r.rise), 'rise') +
-    cell('run', 'Run', L(r.run), JC.trimNum(r.run, 3) + ' in · ' + JC.mm(r.run), 'run') +
-    cell('diag', 'Diagonal', L(r.diag), JC.trimNum(r.diag, 3) + ' in · ' + JC.mm(r.diag), 'diag') +
-    cell('pitch', 'Pitch', r.pitch === null ? '—' : JC.trimNum(r.pitch, 3) + '/12', 'angle ' + JC.trimNum(r.angle, 2) + '° · other ' + JC.trimNum(r.angleOther, 2) + '°', '') +
-    '</div><p class="hint">Tap Rise, Run, or Diagonal to send it to the tape.</p>';
+    cell('rise', 'Rise', L(r.rise), JC.trimNum(r.rise, 2) + ' in', 'rise', false) +
+    cell('run', 'Run', L(r.run), JC.trimNum(r.run, 2) + ' in', 'run', false) +
+    cell('diag', 'Diagonal', L(r.diag), JC.trimNum(r.diag, 2) + ' in', 'diag', true) +
+    cell('pitch', 'Pitch', r.pitch === null ? '—' : JC.trimNum(r.pitch, 2) + '/12', JC.trimNum(r.angle, 1) + ' deg', '', true) +
+    '</div>';
+  // Organic Easter Egg #1: 3-4-5 right triangle
+  const ratio = Math.min(r.rise, r.run) / Math.max(r.rise, r.run);
+  if (Math.abs(ratio - 0.75) < 0.002 && r.rise > 0 && r.run > 0) triggerEgg(0);
 }
 ['rt-rise', 'rt-run', 'rt-diag', 'rt-pitch'].forEach(id => {
   $(id).addEventListener('input', () => { const k = id.slice(3); RT.order = [k].concat(RT.order.filter(x => x !== k)); rtCalc(); });
@@ -7404,40 +8747,111 @@ $('rt-out').addEventListener('click', e => { const c = e.target.closest('[data-s
 $('rt-clear').addEventListener('click', () => { ['rt-rise', 'rt-run', 'rt-diag', 'rt-pitch'].forEach(id => $(id).value = ''); RT.order = []; rtCalc(); });
 $('rt-send').addEventListener('click', () => { if (RT.res) sendToTape(RT.res.diag); });
 
-/* ===================== Page 2: EstimatorSuite calculators ===================== */
+/* ===================== Page 2: All 42 EstimatorSuite Calculators ===================== */
 const CALCS = window.JOBSITE_CALCS;
 const ES = window.EstimatorSuite;
+const CAT_MAP = [
+  { key: 'All', label: 'All' },
+  { key: 'Finish & Interior', label: 'Finish' },
+  { key: 'Deck & Stairs', label: 'Deck & Stairs' },
+  { key: 'Exterior & Roof', label: 'Roof' },
+  { key: 'Concrete & Site', label: 'Concrete' },
+  { key: 'Mechanical & Insulation', label: 'Mechanical' },
+  { key: 'Pricing', label: 'Pricing' }
+];
+const SUBTITLES = {
+  drywall: 'Sheets, mud, tape',
+  tile: 'Sq ft, waste, boxes',
+  flooringSquareFoot: 'Planks, waste, cost',
+  laminateFlooring: 'Cases, underlayment',
+  paint: 'Gallons, coats, area',
+  wallpaper: 'Rolls, repeat, drop',
+  kitchenRemodel: 'Tier, layout, budget',
+  bathroomRemodel: 'Fixtures, tile, tier',
+  carpet: 'Sq yd, pad, install',
+  epoxyFlooring: 'Coats, kits, prep',
+  deckStair: 'Stringers, rise, run',
+  deckJoistSpan: 'Lumber, spacing',
+  deckFooting: 'Piers, frost depth',
+  deckRailingSpacing: 'Balusters, max gap',
+  roofArea: 'Pitch, squares',
+  roofing: 'Squares, tear-off',
+  metalRoof: 'Panels, trim, cost',
+  gambrelRoof: 'Upper & lower pitch',
+  siding: 'Squares, openings',
+  hardieSiding: 'Planks, exposure',
+  gutter: 'Runs, downspouts',
+  soffit: 'Eave, vent panels',
+  concrete: 'Yards, bags',
+  concreteBlock: 'CMU, mortar, wall',
+  gravel: 'Tons, cubic yards',
+  concreteDriveway: 'Yards, finish, prep',
+  asphalt: 'Tons, compacted',
+  mulch: 'Cubic yards, bags',
+  chainLinkFence: 'Posts, fabric, gates',
+  landscaping: 'Materials & labor',
+  landscapingCost: 'Area, scope, cost',
+  pressureWashing: 'Sq ft, surface prep',
+  insulationRValue: 'Batts, zone R-value',
+  sprayFoamInsulation: 'Board ft, open/closed',
+  ductwork: 'Trunks, runs, stories',
+  furnaceSize: 'BTU, climate, load',
+  heatPump: 'Tonnage, efficiency',
+  hvac: 'System, ducts, labor',
+  electrical: 'Panels, circuits, cost',
+  plumbing: 'Fixtures, labor, tier',
+  houseRepiping: 'PEX, copper, stories',
+  markup: 'Margin, price'
+};
+
+function iconSvg(id, cat) {
+  const g = '<defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3c485"/><stop offset="55%" stop-color="#b58c47"/><stop offset="100%" stop-color="#866227"/></linearGradient></defs>';
+  let p = '';
+  if (id === 'drywall') p = '<path d="M8 7v26h26M8 33l16-18M8 33l23-8M8 33l24-1" fill="none" stroke="url(#ig)" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="28" r="2.2" fill="url(#ig)"/>';
+  else if (id === 'tile') p = '<rect x="6" y="6" width="12.5" height="12.5" rx="1.5" fill="url(#ig)"/><rect x="21.5" y="6" width="12.5" height="12.5" rx="1.5" fill="url(#ig)"/><rect x="6" y="21.5" width="12.5" height="12.5" rx="1.5" fill="url(#ig)"/><rect x="21.5" y="21.5" width="12.5" height="12.5" rx="1.5" fill="url(#ig)"/>';
+  else if (id === 'deckStair') p = '<path d="M6 32h28V8h-7v6h-7v6h-7v6H6z" fill="url(#ig)"/>';
+  else if (id === 'deckJoistSpan' || id === 'deckRailingSpacing') p = '<path d="M5 10h30v4H5zM5 26h30v4H5zM8 14v12M16 14v12M24 14v12M32 14v12" fill="url(#ig)" stroke="url(#ig)" stroke-width="1.6"/>';
+  else if (id === 'roofArea' || id === 'roofing' || id === 'metalRoof' || id === 'gambrelRoof') p = '<path d="M4 25L20 9l16 16" fill="none" stroke="url(#ig)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 24v9h22v-9" fill="none" stroke="url(#ig)" stroke-width="2.2"/>';
+  else if (id === 'flooringSquareFoot' || id === 'laminateFlooring' || id === 'carpet' || id === 'epoxyFlooring') p = '<rect x="6" y="8" width="28" height="24" rx="2" fill="none" stroke="url(#ig)" stroke-width="2.2"/><path d="M6 16h28M6 24h28M16 8v8M25 16v8M14 24v8" stroke="url(#ig)" stroke-width="2"/>';
+  else if (id === 'markup') p = '<circle cx="20" cy="20" r="14" fill="none" stroke="url(#ig)" stroke-width="2.4" stroke-dasharray="5 2.5"/><path d="M14 26L26 14" stroke="url(#ig)" stroke-width="2.6" stroke-linecap="round"/><circle cx="14.5" cy="14.5" r="2.5" fill="url(#ig)"/><circle cx="25.5" cy="25.5" r="2.5" fill="url(#ig)"/>';
+  else if (id === 'paint' || id === 'wallpaper') p = '<rect x="8" y="7" width="20" height="9" rx="2" fill="url(#ig)"/><path d="M28 11.5h4v7h-12v14" fill="none" stroke="url(#ig)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  else if (cat === 'Concrete & Site') p = '<rect x="6" y="9" width="28" height="22" rx="3" fill="url(#ig)"/><path d="M12 20h6M15 17v6M22 20h6" stroke="#15120c" stroke-width="2.4" stroke-linecap="round"/>';
+  else if (cat === 'Mechanical & Insulation') p = '<circle cx="20" cy="20" r="12" fill="none" stroke="url(#ig)" stroke-width="2.4"/><path d="M20 8v24M8 20h24M12 12l16 16M28 12L12 28" stroke="url(#ig)" stroke-width="1.8" opacity="0.8"/><circle cx="20" cy="20" r="4" fill="url(#ig)"/>';
+  else if (cat === 'Exterior & Roof') p = '<rect x="6" y="8" width="28" height="24" rx="2" fill="none" stroke="url(#ig)" stroke-width="2.2"/><path d="M6 14h28M6 20h28M6 26h28" stroke="url(#ig)" stroke-width="2"/>';
+  else p = '<path d="M8 32L32 8M8 32h24V8" fill="none" stroke="url(#ig)" stroke-width="2.5" stroke-linejoin="round"/>';
+  return '<svg viewBox="0 0 40 40" width="38" height="38">' + g + p + '</svg>';
+}
+
 const FIELD_LABELS = {
-  roomLengthFt: 'Room length (ft)', roomWidthFt: 'Room width (ft)', wallHeightFt: 'Wall height (ft)', includeCeiling: 'Include ceiling',
-  openingsSqFt: 'Openings, doors + windows (sq ft)', thickness: 'Thickness', sheetSize: 'Sheet size', areaSqFt: 'Area (sq ft)', tileSize: 'Tile size',
-  material: 'Material', wastePercent: 'Waste (%)', flooringType: 'Flooring type', wallLengthFt: 'Total wall length (ft)', coats: 'Coats', quality: 'Paint quality',
-  rollWidthInches: 'Roll width (in)', patternRepeatInches: 'Pattern repeat (in)', wallpaperType: 'Wallpaper type', kitchenType: 'Kitchen type', tier: 'Quality tier',
-  changeLayout: 'Change the layout', bathroomType: 'Bathroom type', grade: 'Carpet grade', includePadding: 'Include padding', includeInstall: 'Include install',
-  floorAreaSqFt: 'Floor area (sq ft)', coatingType: 'Coating type', surfaceCondition: 'Surface condition', totalRiseInches: 'Total rise (in)',
-  desiredRiseInches: 'Target riser height (in)', desiredRunInches: 'Target tread run (in)', stairWidthInches: 'Stair width (in)', joistSize: 'Joist size',
-  spacing: 'Joist spacing (in o.c.)', species: 'Wood species', deckWidth: 'Deck width / joist length (ft)', deckAreaSqFt: 'Deck area (sq ft)', deckLevel: 'Deck level',
-  beamCount: 'Beam count', frostDepth: 'Frost depth', railLengthInches: 'Rail length (in)', spindleWidth: 'Spindle width (in)', maxGap: 'Max gap (in)',
-  spindleType: 'Spindle type', houseLengthFt: 'House length (ft)', houseWidthFt: 'House width (ft)', pitch: 'Roof pitch', shape: 'Roof shape', roofType: 'Roof type',
-  groundAreaSqFt: 'Ground area under roof (sq ft)', squares: 'Roofing squares (100 sq ft)', linearFtEdge: 'Edge length (linear ft)', linearFtRidge: 'Ridge length (linear ft)',
-  hasTearOff: 'Tear off old roof', laborRatePerHour: 'Labor rate ($/hr)', crewSize: 'Crew size', includePermit: 'Include permit', includeDumpster: 'Include dumpster',
-  profitMarginPercent: 'Profit margin (%)', roofAreaSqFt: 'Roof area (sq ft)', includeTearoff: 'Tear off old roof', buildingLengthFt: 'Building length (ft)',
-  buildingWidthFt: 'Building width (ft)', upperPitch: 'Upper pitch (degrees)', lowerPitch: 'Lower pitch (degrees)', wallAreaSqFt: 'Wall area (sq ft)',
-  openingsPercent: 'Openings (%)', complexity: 'House complexity', exposure: 'Exposure (in)', product: 'Product', housePerimeterFt: 'House perimeter (ft)',
-  includeDownspouts: 'Include downspouts', linearFeet: 'Eave length (linear ft)', overhangDepth: 'Overhang depth (in)', ventedType: 'Vent type',
-  lengthFt: 'Length (ft)', widthFt: 'Width (ft)', depthInches: 'Depth / thickness (in)', projectType: 'Project type', blockWidth: 'Block width',
-  drivewayAreaSqFt: 'Driveway area (sq ft)', finish: 'Finish', needsTearoff: 'Remove old driveway', gravelType: 'Gravel type', mulchType: 'Mulch type',
-  fenceLengthFt: 'Fence length (ft)', fenceHeight: 'Fence height (ft)', gateCount: 'Gate count', gateWidthFt: 'Gate width (ft)', jobType: 'Job type',
-  equipmentTier: 'Equipment tier', quantity: 'Quantity', project: 'Project', surfaceType: 'Surface', dirtLevel: 'Dirt level', climateZone: 'Climate zone',
-  area: 'Area type', thicknessInches: 'Thickness (in)', foamType: 'Foam type', houseSizeSqFt: 'House size (sq ft)', stories: 'Stories', accessibility: 'Access',
-  climate: 'Climate', insulation: 'Insulation', efficiency: 'Efficiency', pumpType: 'Heat pump type', systemType: 'System type', homeSizeSqFt: 'Home size (sq ft)',
-  tonnage: 'Tonnage', laborHours: 'Labor hours', includeDuctwork: 'Include ductwork', includeThermostat: 'Include thermostat', includeEmergencyCall: 'Emergency call',
-  bathrooms: 'Bathrooms', mode: 'Mode', cost: 'Cost ($)', markup: 'Markup (%)', margin: 'Margin (%)', sellingPrice: 'Selling price ($)'
+  roomLengthFt: 'Room Length (ft)', roomWidthFt: 'Room Width (ft)', wallHeightFt: 'Wall Height (ft)', includeCeiling: 'Include Ceiling',
+  openingsSqFt: 'Openings (sq ft)', thickness: 'Thickness', sheetSize: 'Sheet Size', areaSqFt: 'Area (sq ft)', tileSize: 'Tile Size',
+  material: 'Material', wastePercent: 'Waste (%)', flooringType: 'Flooring Type', wallLengthFt: 'Wall Length (ft)', coats: 'Coats', quality: 'Paint Quality',
+  rollWidthInches: 'Roll Width (in)', patternRepeatInches: 'Pattern Repeat (in)', wallpaperType: 'Wallpaper Type', kitchenType: 'Kitchen Type', tier: 'Quality Tier',
+  changeLayout: 'Change Layout', bathroomType: 'Bathroom Type', grade: 'Carpet Grade', includePadding: 'Include Padding', includeInstall: 'Include Install',
+  floorAreaSqFt: 'Floor Area (sq ft)', coatingType: 'Coating Type', surfaceCondition: 'Surface Condition', totalRiseInches: 'Total Rise (in)',
+  desiredRiseInches: 'Target Riser (in)', desiredRunInches: 'Tread Depth (in)', stairWidthInches: 'Stair Width (in)', joistSize: 'Joist Size',
+  spacing: 'Joist Spacing (in)', species: 'Wood Species', deckWidth: 'Deck Width (ft)', deckAreaSqFt: 'Deck Area (sq ft)', deckLevel: 'Deck Level',
+  beamCount: 'Beam Count', frostDepth: 'Frost Depth', railLengthInches: 'Rail Length (in)', spindleWidth: 'Spindle Width (in)', maxGap: 'Max Gap (in)',
+  spindleType: 'Spindle Type', houseLengthFt: 'House Length (ft)', houseWidthFt: 'House Width (ft)', pitch: 'Roof Pitch', shape: 'Roof Shape', roofType: 'Roof Type',
+  groundAreaSqFt: 'Ground Area (sq ft)', squares: 'Roofing Squares', linearFtEdge: 'Edge Length (ft)', linearFtRidge: 'Ridge Length (ft)',
+  hasTearOff: 'Tear Off Old Roof', laborRatePerHour: 'Labor Rate ($/hr)', crewSize: 'Crew Size', includePermit: 'Include Permit', includeDumpster: 'Include Dumpster',
+  profitMarginPercent: 'Profit Margin (%)', roofAreaSqFt: 'Roof Area (sq ft)', includeTearoff: 'Tear Off Old Roof', buildingLengthFt: 'Building Length (ft)',
+  buildingWidthFt: 'Building Width (ft)', upperPitch: 'Upper Pitch (deg)', lowerPitch: 'Lower Pitch (deg)', wallAreaSqFt: 'Wall Area (sq ft)',
+  openingsPercent: 'Openings (%)', complexity: 'House Complexity', exposure: 'Exposure (in)', product: 'Product', housePerimeterFt: 'Perimeter (ft)',
+  includeDownspouts: 'Include Downspouts', linearFeet: 'Eave Length (ft)', overhangDepth: 'Overhang (in)', ventedType: 'Vent Type',
+  lengthFt: 'Length (ft)', widthFt: 'Width (ft)', depthInches: 'Thickness (in)', projectType: 'Project Type', blockWidth: 'Block Width',
+  drivewayAreaSqFt: 'Driveway Area (sq ft)', finish: 'Finish', needsTearoff: 'Remove Old Driveway', gravelType: 'Gravel Type', mulchType: 'Mulch Type',
+  fenceLengthFt: 'Fence Length (ft)', fenceHeight: 'Fence Height (ft)', gateCount: 'Gate Count', gateWidthFt: 'Gate Width (ft)', jobType: 'Job Type',
+  equipmentTier: 'Equipment Tier', quantity: 'Quantity', project: 'Project', surfaceType: 'Surface', dirtLevel: 'Dirt Level', climateZone: 'Climate Zone',
+  area: 'Area Type', thicknessInches: 'Thickness (in)', foamType: 'Foam Type', houseSizeSqFt: 'House Size (sq ft)', stories: 'Stories', accessibility: 'Access',
+  climate: 'Climate', insulation: 'Insulation', efficiency: 'Efficiency', pumpType: 'Heat Pump Type', systemType: 'System Type', homeSizeSqFt: 'Home Size (sq ft)',
+  tonnage: 'Tonnage', laborHours: 'Labor Hours', includeDuctwork: 'Include Ductwork', includeThermostat: 'Include Thermostat', includeEmergencyCall: 'Emergency Call',
+  bathrooms: 'Bathrooms', mode: 'Mode', cost: 'Cost ($)', markup: 'Markup (%)', margin: 'Margin (%)', sellingPrice: 'Selling Price ($)'
 };
 function humanKey(k) {
   if (FIELD_LABELS[k]) return FIELD_LABELS[k];
   let s = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-  s = s.replace(/Sq Ft/g, '(sq ft)').replace(/Sq Yd/g, '(sq yd)').replace(/Inches/g, '(in)').replace(/Ft\b/g, '(ft)').replace(/Low$/, '(low)').replace(/High$/, '(high)').replace(/Lbs/g, '(lbs)').replace(/Cu Ft/g, 'cu ft');
-  return s;
+  return s.replace(/Sq Ft/g, '(sq ft)').replace(/Sq Yd/g, '(sq yd)').replace(/Inches/g, '(in)').replace(/Ft\b/g, '(ft)');
 }
 const MONEY = /(cost|price|total$|profit|amount|subtotal)/i;
 function fmtResult(k, v) {
@@ -7447,191 +8861,561 @@ function fmtResult(k, v) {
   }
   return String(v);
 }
-function buildJobsite() {
-  const cats = [];
-  CALCS.forEach(c => { if (!cats.includes(c.cat)) cats.push(c.cat); });
-  $('cat-pills').innerHTML = ['All'].concat(cats).map((c, i) => '<button data-cat="' + esc(c) + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + esc(c) + '</button>').join('');
-  $('calc-list').innerHTML = CALCS.map(c => {
-    const fields = c.fields.map(f => {
-      const id = 'f-' + c.id + '-' + f.key;
-      const lab = esc(humanKey(f.key));
-      if (f.kind === 'bool') return '<label class="toggle"><input type="checkbox" id="' + id + '" data-k="' + f.key + '"' + (f.def ? ' checked' : '') + '> ' + lab + '</label>';
-      if (f.kind === 'select') return '<label for="' + id + '">' + lab + '</label><select id="' + id + '" data-k="' + f.key + '">' + f.options.map(o => '<option value="' + esc(o.value) + '"' + (o.value === f.def ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select>';
-      return '<label for="' + id + '">' + lab + '</label><input type="text" inputmode="decimal" id="' + id + '" data-k="' + f.key + '" value="' + esc(f.def) + '">';
-    }).join('');
-    return '<details class="calc" data-id="' + c.id + '" data-cat="' + esc(c.cat) + '"><summary><span>' + esc(c.title) + '</span></summary><div class="body">' + fields +
-      '<div class="results" id="r-' + c.id + '"></div><div class="btnrow"><button data-act="copy">Copy</button><button data-act="reset">Reset</button></div><p class="msg" id="m-' + c.id + '"></p></div></details>';
-  }).join('');
-  CALCS.forEach(c => runCalc(c.id));
+
+let activeCat = 'All';
+let activeCalcId = null;
+const calcState = {};
+CALCS.forEach(c => { calcState[c.id] = Object.assign({}, c.defaults); });
+
+function buildJobsiteDir() {
+  $('cat-pills').innerHTML = CAT_MAP.map((c, i) =>
+    '<button type="button" data-cat="' + esc(c.key) + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + esc(c.label) + '</button>'
+  ).join('');
+  renderCalcGrid();
 }
-function readState(c) {
+
+function renderCalcGrid() {
+  const q = ($('calc-search').value || '').trim().toLowerCase();
+  $('calc-search-clear').hidden = !q;
+  const list = CALCS.filter(c => {
+    const catOk = activeCat === 'All' || c.cat === activeCat;
+    if (!catOk) return false;
+    if (!q) return true;
+    const sub = (SUBTITLES[c.id] || '').toLowerCase();
+    return c.title.toLowerCase().includes(q) || sub.includes(q) || c.cat.toLowerCase().includes(q) || c.id.toLowerCase().includes(q);
+  });
+  if (!list.length) {
+    $('calc-grid').innerHTML = '<div class="no-hits">No calculators match "' + esc(q) + '".</div>';
+    return;
+  }
+  $('calc-grid').innerHTML = list.map(c =>
+    '<button type="button" class="calc-tile" data-open="' + esc(c.id) + '">' +
+      '<div class="ct-ico">' + iconSvg(c.id, c.cat) + '</div>' +
+      '<div class="ct-title">' + esc(c.title) + '</div>' +
+      '<div class="ct-sub">' + esc(SUBTITLES[c.id] || c.cat) + '</div>' +
+    '</button>'
+  ).join('');
+}
+
+function openCalc(id) {
+  const c = CALCS.find(x => x.id === id);
+  if (!c) return;
+  activeCalcId = id;
+  $('p2-dir').hidden = true;
+  $('p2-open').hidden = false;
+  $('p2-open-title').textContent = c.title;
+  $('p2-open-ico').innerHTML = iconSvg(c.id, c.cat);
+  $('p2-msg').textContent = '';
+
+  const st = calcState[c.id];
+  $('p2-fields').innerHTML = c.fields.map(f => {
+    const fid = 'p2f-' + f.key;
+    const lab = esc(humanKey(f.key));
+    if (f.kind === 'bool') {
+      return '<label class="p2-toggle"><span>' + lab + '</span><input type="checkbox" id="' + fid + '" data-k="' + f.key + '"' + (st[f.key] ? ' checked' : '') + '></label>';
+    }
+    if (f.kind === 'select') {
+      return '<div class="p2-row"><label class="p2-lbl" for="' + fid + '">' + lab + '</label>' +
+        '<select class="well-input" id="' + fid + '" data-k="' + f.key + '">' +
+        f.options.map(o => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(st[f.key]) ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') +
+        '</select></div>';
+    }
+    return '<div class="p2-row"><label class="p2-lbl" for="' + fid + '">' + lab + '</label>' +
+      '<input class="well-input" type="text" inputmode="decimal" id="' + fid + '" data-k="' + f.key + '" value="' + esc(st[f.key]) + '"></div>';
+  }).join('');
+  runOpenCalc();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function runOpenCalc() {
+  const c = CALCS.find(x => x.id === activeCalcId);
+  if (!c) return;
   const st = Object.assign({}, c.defaults);
   c.fields.forEach(f => {
-    const el = $('f-' + c.id + '-' + f.key);
+    const el = $('p2f-' + f.key);
+    if (!el) return;
     if (f.kind === 'bool') st[f.key] = el.checked;
-    else if (f.kind === 'select') { const o = f.options.find(o => String(o.value) === el.value); st[f.key] = o ? o.value : el.value; }
+    else if (f.kind === 'select') { const o = f.options.find(x => String(x.value) === el.value); st[f.key] = o ? o.value : el.value; }
     else { const v = parseFloat(el.value); st[f.key] = isNaN(v) ? 0 : v; }
   });
-  return st;
-}
-function runCalc(id) {
-  const c = CALCS.find(x => x.id === id);
-  const st = readState(c);
+  calcState[c.id] = st;
   let res;
-  try { res = ES[id][c.calc](st); } catch (e) { res = null; }
-  const box = $('r-' + id);
-  if (!res) { box.innerHTML = '<p class="msg err">Check the inputs. The calculator cannot use these values.</p>'; box.dataset.text = ''; return; }
-  let html = '<div class="res-grid">', text = c.title + '\n';
-  for (const [k, v] of Object.entries(res)) {
-    if (v === null || v === undefined || typeof v === 'object') continue;
-    html += '<div class="rc"><div class="k">' + esc(humanKey(k)) + '</div><div class="v">' + esc(fmtResult(k, v)) + '</div></div>';
-    text += humanKey(k) + ': ' + fmtResult(k, v) + '\n';
+  try { res = ES[c.id][c.calc](st); } catch (e) { res = null; }
+  const box = $('p2-results');
+  if (!res) {
+    box.innerHTML = '<p class="msg err">Check the inputs. Calculator cannot compute these values.</p>';
+    box.dataset.text = '';
+    return;
   }
+  const entries = Object.entries(res).filter(([, v]) => v !== null && v !== undefined && typeof v !== 'object');
+  let html = '<div class="res-grid">', text = c.title + '\n';
+  entries.forEach(([k, v], idx) => {
+    const isHero = (entries.length >= 4 ? (idx === 2 || idx === 3) : idx === 0);
+    const valStr = fmtResult(k, v);
+    html += '<div class="rc' + (isHero ? ' hero' : '') + '"><div class="k">' + esc(humanKey(k)) + '</div><div class="v">' + esc(valStr) + '</div></div>';
+    text += humanKey(k) + ': ' + valStr + '\n';
+  });
   html += '</div>';
   if (Array.isArray(res.lineItems) && res.lineItems.length) {
-    html += '<table class="lineitems">' + res.lineItems.map(li => '<tr><td>' + esc(li.category) + '</td><td>' + esc(li.item) + (li.optional ? ' (optional)' : '') + '</td><td class="n">$' + Number(li.total).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '</td></tr>').join('') + '</table>';
+    html += '<table class="lineitems">' + res.lineItems.map(li =>
+      '<tr><td>' + esc(li.category) + '</td><td>' + esc(li.item) + '</td><td class="n">$' + Number(li.total).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '</td></tr>'
+    ).join('') + '</table>';
     res.lineItems.forEach(li => { text += li.category + ' - ' + li.item + ': $' + li.total + '\n'; });
   }
   box.innerHTML = html;
   box.dataset.text = text;
 }
+
 $('cat-pills').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button[data-cat]');
+  if (!b) return;
+  activeCat = b.dataset.cat;
   document.querySelectorAll('#cat-pills button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-  const cat = b.dataset.cat;
-  document.querySelectorAll('details.calc').forEach(d => { d.hidden = !(cat === 'All' || d.dataset.cat === cat); });
+  renderCalcGrid();
 });
-$('calc-list').addEventListener('input', e => { const d = e.target.closest('details.calc'); if (d) runCalc(d.dataset.id); });
-$('calc-list').addEventListener('change', e => { const d = e.target.closest('details.calc'); if (d) runCalc(d.dataset.id); });
-$('calc-list').addEventListener('click', e => {
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  const d = b.closest('details.calc'); const id = d.dataset.id;
-  if (b.dataset.act === 'copy') copyText($('r-' + id).dataset.text || '', 'm-' + id);
-  if (b.dataset.act === 'reset') {
-    const c = CALCS.find(x => x.id === id);
-    c.fields.forEach(f => { const el = $('f-' + id + '-' + f.key); if (f.kind === 'bool') el.checked = !!c.defaults[f.key]; else el.value = c.defaults[f.key]; });
-    runCalc(id);
-  }
+$('calc-search').addEventListener('input', renderCalcGrid);
+$('calc-search-clear').addEventListener('click', () => { $('calc-search').value = ''; renderCalcGrid(); });
+$('calc-grid').addEventListener('click', e => {
+  const tile = e.target.closest('button[data-open]');
+  if (tile) openCalc(tile.dataset.open);
+});
+$('p2-back').addEventListener('click', () => {
+  $('p2-open').hidden = true;
+  $('p2-dir').hidden = false;
+  activeCalcId = null;
+});
+$('p2-fields').addEventListener('input', runOpenCalc);
+$('p2-fields').addEventListener('change', runOpenCalc);
+$('p2-copy').addEventListener('click', () => copyText($('p2-results').dataset.text || '', 'p2-msg'));
+$('p2-reset').addEventListener('click', () => {
+  const c = CALCS.find(x => x.id === activeCalcId);
+  if (!c) return;
+  calcState[c.id] = Object.assign({}, c.defaults);
+  openCalc(c.id);
 });
 
-/* ===================== Page 3: Radius / arch / curve ===================== */
+/* ===================== Page 3: Radius, Arch & Live Blueprint SVG ===================== */
 let RMODE = '16';
-function rParse(id) { const s = $(id).value.trim(); if (!s) return null; const p = JC.parseLength(s); return p ? p.inches : NaN; }
-function lenCells(label, inches) {
-  if (inches === null || inches === undefined || !isFinite(inches)) return '<div class="rc"><div class="k">' + label + '</div><div class="v">—</div></div>';
-  const fr = RMODE === '32' ? '32' : '16';
-  return '<div class="rc"><div class="k">' + label + '</div><div class="v">' + esc(JC.formatLength(inches, fr)) + '</div><div class="v2"><span>' + JC.trimNum(inches, 4) + ' in</span><span>· ' + esc(JC.formatInchesOnly(inches, fr)) + ' total</span><span>· ' + JC.mm(inches) + '</span></div></div>';
-}
-function numCell(label, v, unit) { return '<div class="rc"><div class="k">' + label + '</div><div class="v">' + esc(v) + (unit || '') + '</div></div>'; }
-function areaCell(label, sqin) { return '<div class="rc"><div class="k">' + label + '</div><div class="v">' + JC.trimNum(sqin / 144, 3) + ' sq ft</div><div class="v2">' + JC.trimNum(sqin, 2) + ' sq in</div></div>'; }
+let RMOD = 'arch';
+let lastArch = null, lastSector = null, lastCircle = null;
 
-function drawArch(c, h, R) {
-  const W = 360, H = 200, pad = 24;
-  const top = Math.max(h, 0.01);
-  const scale = Math.min((W - 2 * pad) / c, (H - 2 * pad) / Math.max(top, c * 0.15));
-  const cx = W / 2, baseY = H - pad - (h > R ? 0 : 0);
-  const half = c / 2;
-  const n = 60, pts = [];
-  const theta = 2 * Math.atan2(half, R - h);
-  // sample along arc by angle from center
-  const cy = baseY + (R - h) * scale; // center y (screen coords go down)
-  const a0 = Math.atan2(-(h) * scale + (cy - baseY) , 0); // unused
-  for (let i = 0; i <= n; i++) {
-    const x = -half + c * i / n;
-    const y = JC.archOffsetAt(c, h, x);
-    pts.push((cx + x * scale).toFixed(1) + ',' + (baseY - y * scale).toFixed(1));
+function rParse(id) {
+  const s = $(id).value.trim();
+  if (!s) return null;
+  const p = JC.parseLength(s);
+  return p ? p.inches : NaN;
+}
+function lenCell(label, inches, hero) {
+  return '<div class="rc' + (hero ? ' hero' : '') + '"><div class="k">' + esc(label) + '</div>' +
+    '<div class="v">' + esc(JC.formatLength(inches, RMODE)) + '</div>' +
+    '<div class="v2">' + JC.trimNum(inches, 3) + ' in | ' + JC.mm(inches) + '</div></div>';
+}
+function numCell(label, val, unit, sub, hero) {
+  return '<div class="rc' + (hero ? ' hero' : '') + '"><div class="k">' + esc(label) + '</div>' +
+    '<div class="v">' + esc(val) + (unit ? ' ' + esc(unit) : '') + '</div>' +
+    (sub ? '<div class="v2">' + esc(sub) + '</div>' : '') + '</div>';
+}
+
+function bpGrid() {
+  let g = '';
+  for (let x = 10; x < 360; x += 15) g += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="190" stroke="var(--grid-line)" stroke-width="0.8"/>';
+  for (let y = 10; y < 190; y += 15) g += '<line x1="0" y1="' + y + '" x2="360" y2="' + y + '" stroke="var(--grid-line)" stroke-width="0.8"/>';
+  return g;
+}
+
+function drawBlueprintArch(r, rows) {
+  const svg = $('rad-svg');
+  const isSun = root.getAttribute('data-theme') === 'sun';
+  const strokeGold = isSun ? '#6b4d22' : '#d8b574';
+  const strokeDim = isSun ? '#1b1f26' : '#d6d2c7';
+  if (!r) {
+    svg.innerHTML = bpGrid() + '<text x="180" y="100" text-anchor="middle" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="12">Enter Chord &amp; Rise to render blueprint</text>';
+    return;
   }
-  let chordLine = '<line x1="' + (cx - half * scale) + '" y1="' + baseY + '" x2="' + (cx + half * scale) + '" y2="' + baseY + '" stroke="#b8c2d6" stroke-width="2"/>';
-  let riseLine = '<line x1="' + cx + '" y1="' + baseY + '" x2="' + cx + '" y2="' + (baseY - h * scale) + '" stroke="#3fbf6f" stroke-width="2" stroke-dasharray="5 4"/>';
-  return '<svg class="diagram" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Arch diagram"><polyline points="' + pts.join(' ') + '" fill="none" stroke="#f08c1e" stroke-width="3"/>' + chordLine + riseLine +
-    '<text x="' + cx + '" y="' + (baseY + 18) + '" fill="#b8c2d6" font-size="14" text-anchor="middle">Chord ' + esc(JC.formatLength(c, '16')) + '</text>' +
-    '<text x="' + (cx + 6) + '" y="' + (baseY - h * scale / 2) + '" fill="#3fbf6f" font-size="14">Rise ' + esc(JC.formatLength(h, '16')) + '</text></svg>';
+  const xL = 52, xR = 308, yBase = 140;
+  const chordPx = xR - xL;
+  const risePx = Math.max(24, Math.min(104, (r.rise / r.chord) * chordPx * 1.65));
+  const yTop = yBase - risePx;
+  // Circular arc passing through (xL, yBase), (180, yTop), (xR, yBase)
+  const half = chordPx / 2;
+  const Rpx = (half * half + risePx * risePx) / (2 * risePx);
+  const largeArc = risePx > half ? 1 : 0;
+  const cx = 180;
+  let stations = '';
+  const count = Math.min(rows.length, 9);
+  for (let i = 0; i < count; i++) {
+    const frac = count > 1 ? i / (count - 1) : 0.5;
+    const sx = xL + frac * chordPx;
+    stations += '<line x1="' + sx.toFixed(1) + '" y1="' + (yBase - 4) + '" x2="' + sx.toFixed(1) + '" y2="' + (yBase + 4) + '" stroke="' + strokeGold + '" stroke-width="1.4"/>';
+    stations += '<text x="' + sx.toFixed(1) + '" y="' + (yBase - 9) + '" text-anchor="middle" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="9.5">' + (i + 1) + '</text>';
+  }
+  const chordLbl = JC.formatLength(r.chord, RMODE);
+  const riseLbl = JC.formatLength(r.rise, RMODE);
+  const radLbl = JC.formatLength(r.radius, RMODE);
+  svg.innerHTML = bpGrid() +
+    // dashed radial guide lines
+    '<line x1="180" y1="' + yTop + '" x2="180" y2="' + yBase + '" stroke="' + strokeDim + '" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.5"/>' +
+    '<line x1="180" y1="' + yTop + '" x2="' + xR + '" y2="' + yTop + '" stroke="' + strokeDim + '" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.55"/>' +
+    // chord baseline
+    '<line x1="' + xL + '" y1="' + yBase + '" x2="' + xR + '" y2="' + yBase + '" stroke="' + strokeGold + '" stroke-width="1.5"/>' +
+    // golden arch curve
+    '<path d="M ' + xL + ' ' + yBase + ' A ' + Rpx.toFixed(1) + ' ' + Rpx.toFixed(1) + ' 0 ' + largeArc + ' 1 ' + xR + ' ' + yBase + '" fill="none" stroke="' + strokeGold + '" stroke-width="2.6"/>' +
+    '<circle cx="' + xL + '" cy="' + yBase + '" r="3.2" fill="' + strokeGold + '"/>' +
+    '<circle cx="' + xR + '" cy="' + yBase + '" r="3.2" fill="' + strokeGold + '"/>' +
+    '<circle cx="180" cy="' + yTop + '" r="2.8" fill="' + strokeGold + '"/>' +
+    stations +
+    // Chord dimension arrow
+    '<line x1="' + xL + '" y1="168" x2="' + xR + '" y2="168" stroke="' + strokeDim + '" stroke-width="1.1"/>' +
+    '<line x1="' + xL + '" y1="146" x2="' + xL + '" y2="174" stroke="' + strokeDim + '" stroke-width="0.9"/>' +
+    '<line x1="' + xR + '" y1="146" x2="' + xR + '" y2="174" stroke="' + strokeDim + '" stroke-width="0.9"/>' +
+    '<rect x="132" y="157" width="96" height="22" fill="var(--oled)"/>' +
+    '<text x="180" y="167" text-anchor="middle" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="9" font-weight="700">CHORD</text>' +
+    '<text x="180" y="179" text-anchor="middle" fill="' + strokeGold + '" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">' + esc(chordLbl) + '</text>' +
+    // Rise dimension on right
+    '<line x1="330" y1="' + yTop + '" x2="330" y2="' + yBase + '" stroke="' + strokeDim + '" stroke-width="1.1"/>' +
+    '<text x="330" y="' + ((yTop + yBase) / 2 - 4).toFixed(1) + '" text-anchor="middle" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700">RISE</text>' +
+    '<text x="330" y="' + ((yTop + yBase) / 2 + 8).toFixed(1) + '" text-anchor="middle" fill="' + strokeGold + '" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">' + esc(riseLbl) + '</text>' +
+    // Radius callout on left
+    '<text x="14" y="66" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700">RADIUS</text>' +
+    '<text x="14" y="79" fill="' + strokeGold + '" font-family="ui-monospace,monospace" font-size="10" font-weight="700">' + esc(radLbl) + '</text>';
+}
+
+function drawBlueprintSector(r) {
+  const svg = $('rad-svg');
+  const isSun = root.getAttribute('data-theme') === 'sun';
+  const strokeGold = isSun ? '#6b4d22' : '#d8b574';
+  const strokeDim = isSun ? '#1b1f26' : '#d6d2c7';
+  if (!r) {
+    svg.innerHTML = bpGrid() + '<text x="180" y="100" text-anchor="middle" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="12">Enter Radius &amp; Angle</text>';
+    return;
+  }
+  const cx = 180, cy = 148, R = 96;
+  const ang = Math.max(5, Math.min(350, r.angleDeg)) * Math.PI / 180;
+  const a1 = -Math.PI / 2 - ang / 2;
+  const a2 = -Math.PI / 2 + ang / 2;
+  const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+  const x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+  const large = r.angleDeg > 180 ? 1 : 0;
+  svg.innerHTML = bpGrid() +
+    '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + R + ' ' + R + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="rgba(216,181,116,0.12)" stroke="' + strokeGold + '" stroke-width="2.2"/>' +
+    '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + strokeDim + '" stroke-width="1.2" stroke-dasharray="4 3"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="' + strokeGold + '"/>' +
+    '<text x="180" y="24" text-anchor="middle" fill="' + strokeGold + '" font-family="ui-monospace,monospace" font-size="11" font-weight="700">ARC ' + esc(JC.formatLength(r.arc, RMODE)) + ' · ' + JC.trimNum(r.angle, 1) + '°</text>' +
+    '<text x="180" y="176" text-anchor="middle" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="10">RADIUS ' + esc(JC.formatLength(r.radius, RMODE)) + ' · CHORD ' + esc(JC.formatLength(r.chord, RMODE)) + '</text>';
+}
+
+function drawBlueprintCircle(r) {
+  const svg = $('rad-svg');
+  const isSun = root.getAttribute('data-theme') === 'sun';
+  const strokeGold = isSun ? '#6b4d22' : '#d8b574';
+  const strokeDim = isSun ? '#1b1f26' : '#d6d2c7';
+  if (!r) {
+    svg.innerHTML = bpGrid() + '<text x="180" y="100" text-anchor="middle" fill="' + strokeDim + '" font-family="ui-monospace,monospace" font-size="12">Enter Radius &amp; Segments</text>';
+    return;
+  }
+  const cx = 180, cy = 92, R = 64;
+  const n = Math.min(36, Math.max(3, r.segments));
+  let pts = [], spokes = '';
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    const px = cx + R * Math.cos(a), py = cy + R * Math.sin(a);
+    pts.push(px.toFixed(1) + ',' + py.toFixed(1));
+    spokes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="' + strokeDim + '" stroke-width="0.7" opacity="0.4"/>';
+  }
+  svg.innerHTML = bpGrid() +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + strokeDim + '" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>' +
+    spokes +
+    '<polygon points="' + pts.join(' ') + '" fill="rgba(216,181,116,0.10)" stroke="' + strokeGold + '" stroke-width="2.2"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="2.8" fill="' + strokeGold + '"/>' +
+    '<text x="180" y="177" text-anchor="middle" fill="' + strokeGold + '" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">' + r.segments + ' SEGS · MITER ' + JC.trimNum(r.miterAngle, 2) + '° · CHORD ' + esc(JC.formatLength(r.chordPerSegment, RMODE)) + '</text>';
+}
+
+function redrawCurrentRadiusSvg() {
+  if (RMOD === 'arch') drawBlueprintArch(lastArch && lastArch.r, lastArch ? lastArch.rows : []);
+  else if (RMOD === 'sector') drawBlueprintSector(lastSector);
+  else drawBlueprintCircle(lastCircle);
 }
 
 function calcA() {
   const c = rParse('a-chord'), h = rParse('a-rise');
-  const msg = $('a-msg'); msg.textContent = '';
-  if (c === null || h === null) { $('a-out').innerHTML = ''; $('a-table').innerHTML = ''; $('a-svg').innerHTML = ''; return; }
-  if (isNaN(c) || isNaN(h)) { msg.textContent = 'Cannot read the chord or rise.'; return; }
+  $('a-msg').textContent = '';
+  if (c === null || h === null) { $('a-out').innerHTML = ''; $('a-table').innerHTML = ''; lastArch = null; drawBlueprintArch(null, []); return; }
+  if (isNaN(c) || isNaN(h) || !(c > 0) || !(h > 0)) { $('a-msg').textContent = 'Enter positive chord and rise.'; $('a-out').innerHTML = ''; $('a-table').innerHTML = ''; lastArch = null; drawBlueprintArch(null, []); return; }
   const r = JC.archFromChordRise(c, h);
-  if (!r) { msg.textContent = 'Chord and rise must be more than zero.'; $('a-out').innerHTML = ''; return; }
-  $('a-svg').innerHTML = drawArch(c, h, r.radius);
-  $('a-out').innerHTML = '<div class="res-grid">' + lenCells('Radius', r.radius) + lenCells('Diameter', r.diameter) + lenCells('Arc length', r.arcLength) +
-    numCell('Central angle', JC.trimNum(r.angleDeg, 2), '°') + areaCell('Segment area', r.segmentArea) +
-    numCell('Arc type', r.half ? 'Half circle' : r.major ? 'More than half' : 'Less than half', '') + '</div>' +
-    (r.major ? '<p class="hint">Rise is more than the radius. The curve bulges past the chord ends. Offsets below are for points straight above the chord.</p>' : '');
-  buildTable(c, h);
+  if (!r) { $('a-msg').textContent = 'Invalid arch values.'; return; }
+  const rFull = Object.assign({ chord: c, rise: h }, r);
+  $('a-out').innerHTML = '<div class="res-grid">' +
+    lenCell('Radius', r.radius, true) +
+    lenCell('Arc Length', r.arcLength, true) +
+    numCell('Angle', JC.trimNum(r.angleDeg, 3), '°', 'subtended', false) +
+    numCell('Segment Area', JC.trimNum(r.segmentArea / 144, 3), 'sq ft', JC.trimNum(r.segmentArea, 2) + ' sq in', false) +
+    '</div>';
+  const rows = buildTable(c, h);
+  lastArch = { r: rFull, rows };
+  if (RMOD === 'arch') drawBlueprintArch(rFull, rows);
 }
+
 function buildTable(c, h) {
   const sel = $('a-step').value;
-  const opt = sel === 'div' ? { nDiv: Math.max(1, parseInt($('a-div').value, 10) || 8) } : { step: parseFloat(sel) };
   $('a-div-wrap').hidden = sel !== 'div';
+  const opt = sel === 'div' ? { nDiv: Math.max(2, parseInt($('a-div').value, 10) || 8) } : { step: parseFloat(sel) };
   const rows = JC.archLayoutTable(c, h, opt);
   const fr = RMODE === '32' ? '32' : '16';
-  $('a-table').innerHTML = '<table class="layout"><thead><tr><th>#</th><th>From left end</th><th>From center</th><th>Offset up</th><th>Offset (dec in)</th></tr></thead><tbody>' +
-    rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(JC.formatLength(r.fromLeft, fr)) + '</td><td>' + esc(JC.formatLength(r.fromCenter, fr)) + '</td><td>' + (r.offset === null ? '—' : esc(JC.formatLength(r.offset, fr))) + '</td><td>' + (r.offset === null ? '—' : JC.trimNum(r.offset, 3)) + '</td></tr>').join('') +
+  $('a-table').innerHTML = '<table class="layout"><thead><tr><th>Stn</th><th>From Left</th><th>Offset</th><th>Dec In</th></tr></thead><tbody>' +
+    rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(JC.formatLength(r.fromLeft, fr)) + '</td><td>' + (r.offset === null ? '—' : esc(JC.formatLength(r.offset, fr))) + '</td><td>' + (r.offset === null ? '—' : JC.trimNum(r.offset, 3) + ' in') + '</td></tr>').join('') +
     '</tbody></table>';
-  $('a-table').dataset.text = 'Arch layout: chord ' + JC.formatLength(c, fr) + ', rise ' + JC.formatLength(h, fr) + '\n' + rows.map((r, i) => (i + 1) + '. from left ' + JC.formatLength(r.fromLeft, fr) + ' | offset ' + (r.offset === null ? '-' : JC.formatLength(r.offset, fr))).join('\n');
+  $('a-table').dataset.text = 'Arch layout: chord ' + JC.formatLength(c, fr) + ', rise ' + JC.formatLength(h, fr) + '\n' +
+    rows.map((r, i) => (i + 1) + '. ' + JC.formatLength(r.fromLeft, fr) + ' -> ' + (r.offset === null ? '-' : JC.formatLength(r.offset, fr) + ' (' + JC.trimNum(r.offset, 3) + ' in)')).join('\n');
+  return rows;
 }
-['a-chord', 'a-rise'].forEach(id => $(id).addEventListener('input', calcA));
-['a-step', 'a-div'].forEach(id => $(id).addEventListener('input', () => { const c = rParse('a-chord'), h = rParse('a-rise'); if (c > 0 && h > 0) buildTable(c, h); }));
-$('a-copy').addEventListener('click', () => copyText($('a-table').dataset.text || '', 'a-msg'));
-$('a-reset').addEventListener('click', () => { $('a-chord').value = ''; $('a-rise').value = ''; calcA(); });
 
 function calcB() {
   const R = rParse('b-radius');
-  const angS = $('b-angle').value.trim();
-  const arc = rParse('b-arc');
-  const msg = $('b-msg'); msg.textContent = '';
-  if (R === null || (angS === '' && arc === null)) { $('b-out').innerHTML = ''; return; }
-  if (isNaN(R) || (arc !== null && isNaN(arc))) { msg.textContent = 'Cannot read the radius or arc length.'; return; }
-  let r;
-  if (angS !== '') {
-    const a = parseFloat(angS.replace(',', '.'));
-    if (isNaN(a)) { msg.textContent = 'Cannot read the angle.'; return; }
-    r = JC.archFromRadiusAngle(R, a);
-    if (!r) { msg.textContent = 'Radius must be more than zero. Angle must be more than 0° and less than 360°.'; $('b-out').innerHTML = ''; return; }
-  } else {
-    r = JC.archFromRadiusArc(R, arc);
-    if (!r || r.error) { msg.textContent = r && r.error ? r.error : 'Check the radius and arc length.'; $('b-out').innerHTML = ''; return; }
-  }
-  $('b-out').innerHTML = '<div class="res-grid">' + lenCells('Chord', r.chord) + lenCells('Rise (sagitta)', r.rise) + lenCells('Arc length', r.arcLength) +
-    numCell('Central angle', JC.trimNum(r.angleDeg, 2), '°') + areaCell('Sector area', r.sectorArea) + areaCell('Segment area', r.segmentArea) + '</div>';
+  const angS = $('b-angle').value.trim(), arcS = $('b-arc').value.trim(), chS = $('b-chord').value.trim();
+  $('b-msg').textContent = '';
+  if (R === null || isNaN(R) || !(R > 0)) { $('b-out').innerHTML = ''; lastSector = null; if (RMOD === 'sector') drawBlueprintSector(null); return; }
+  let r = null;
+  if (angS) { const a = parseFloat(angS); if (!isNaN(a)) r = JC.archFromRadiusAngle(R, a); }
+  else if (arcS) { const a = rParse('b-arc'); if (a > 0) r = JC.archFromRadiusArc(R, a); }
+  else if (chS) { const ch = rParse('b-chord'); if (ch > 0 && ch <= 2 * R) r = JC.archFromRadiusAngle(R, 2 * Math.asin(ch / (2 * R)) * 180 / Math.PI); }
+  if (!r || r.error) { $('b-msg').textContent = (r && r.error) || 'Enter radius plus angle, arc, or chord.'; $('b-out').innerHTML = ''; lastSector = null; if (RMOD === 'sector') drawBlueprintSector(null); return; }
+  lastSector = r;
+  $('b-out').innerHTML = '<div class="res-grid">' +
+    lenCell('Arc Length', r.arcLength, true) +
+    lenCell('Chord', r.chord, true) +
+    lenCell('Rise (Sagitta)', r.rise, false) +
+    numCell('Sector Area', JC.trimNum(r.sectorArea / 144, 3), 'sq ft', JC.trimNum(r.angleDeg, 2) + '°', false) +
+    '</div>';
+  if (RMOD === 'sector') drawBlueprintSector(r);
 }
-['b-radius', 'b-angle', 'b-arc'].forEach(id => $(id).addEventListener('input', calcB));
-$('b-reset').addEventListener('click', () => { ['b-radius', 'b-angle', 'b-arc'].forEach(id => $(id).value = ''); calcB(); });
 
 function calcC() {
   const rS = $('c-radius').value.trim(), dS = $('c-dia').value.trim();
-  const msg = $('c-msg'); msg.textContent = '';
+  $('c-msg').textContent = '';
   let R = null;
-  if (rS) { R = rParse('c-radius'); } else if (dS) { const d = rParse('c-dia'); R = isNaN(d) ? NaN : d / 2; }
+  if (rS) R = rParse('c-radius');
+  else if (dS) { const d = rParse('c-dia'); R = isNaN(d) ? NaN : d / 2; }
   const nS = $('c-segs').value.trim(), tS = $('c-spacing').value.trim();
-  if (R === null || (!nS && !tS)) { $('c-out').innerHTML = ''; return; }
-  if (isNaN(R) || !(R > 0)) { msg.textContent = 'Cannot read the radius or diameter.'; $('c-out').innerHTML = ''; return; }
-  let N;
-  if (nS) N = parseInt(nS, 10);
-  else { const t = rParse('c-spacing'); if (isNaN(t)) { msg.textContent = 'Cannot read the spacing.'; return; } N = JC.circleSegmentsForSpacing(R, t); }
+  if (R === null || isNaN(R) || !(R > 0) || (!nS && !tS)) { $('c-out').innerHTML = ''; lastCircle = null; if (RMOD === 'circle') drawBlueprintCircle(null); return; }
+  let N = nS ? parseInt(nS, 10) : JC.circleSegmentsForSpacing(R, rParse('c-spacing'));
   const r = JC.circleSpacing(R, N);
-  if (!r) { msg.textContent = 'Use 2 or more segments.'; $('c-out').innerHTML = ''; return; }
-  $('c-out').innerHTML = '<div class="res-grid">' + numCell('Segments', r.segments, '') + lenCells('Circumference', r.circumference) + areaCell('Circle area', r.area) +
-    lenCells('Chord per segment', r.chordPerSegment) + lenCells('Arc per segment', r.arcPerSegment) + numCell('Center angle per segment', JC.trimNum(r.centerAngle, 3), '°') +
-    numCell('Miter cut angle (180° / N)', JC.trimNum(r.miterAngle, 3), '°') + lenCells('Radius', r.radius) + '</div>' +
-    '<p class="hint">Miter cut angle is the saw setting for each end of a segment.</p>';
+  if (!r) { $('c-msg').textContent = 'Use 2 or more segments.'; $('c-out').innerHTML = ''; lastCircle = null; if (RMOD === 'circle') drawBlueprintCircle(null); return; }
+  lastCircle = r;
+  $('c-out').innerHTML = '<div class="res-grid">' +
+    lenCell('Chord / Seg', r.chordPerSegment, true) +
+    numCell('Miter Cut', JC.trimNum(r.miterAngle, 3), '°', '180° / N saw angle', true) +
+    lenCell('Circumference', r.circumference, false) +
+    numCell('Segments', String(r.segments), '', JC.trimNum(r.centerAngle, 2) + '° center', false) +
+    '</div>';
+  if (RMOD === 'circle') drawBlueprintCircle(r);
 }
-['c-radius', 'c-dia', 'c-segs', 'c-spacing'].forEach(id => $(id).addEventListener('input', calcC));
-$('c-reset').addEventListener('click', () => { ['c-radius', 'c-dia', 'c-segs', 'c-spacing'].forEach(id => $(id).value = ''); calcC(); });
+
+document.querySelectorAll('[data-rmod]').forEach(b => b.addEventListener('click', () => {
+  RMOD = b.dataset.rmod;
+  document.querySelectorAll('[data-rmod]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  $('rm-arch').hidden = RMOD !== 'arch';
+  $('rm-sector').hidden = RMOD !== 'sector';
+  $('rm-circle').hidden = RMOD !== 'circle';
+  redrawCurrentRadiusSvg();
+}));
 document.querySelectorAll('[data-rmode]').forEach(b => b.addEventListener('click', () => {
   RMODE = b.dataset.rmode;
   document.querySelectorAll('[data-rmode]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
   calcA(); calcB(); calcC();
 }));
+['a-chord', 'a-rise', 'a-step', 'a-div'].forEach(id => $(id).addEventListener('input', calcA));
+$('a-copy').addEventListener('click', () => copyText($('a-table').dataset.text || '', 'a-copy-msg'));
+$('a-reset').addEventListener('click', () => { $('a-chord').value = "3' 0\""; $('a-rise').value = '4"'; $('a-step').value = '6'; calcA(); });
+['b-radius', 'b-angle', 'b-arc', 'b-chord'].forEach(id => $(id).addEventListener('input', calcB));
+$('b-reset').addEventListener('click', () => { $('b-radius').value = "3' 6\""; $('b-angle').value = '90'; $('b-arc').value = ''; $('b-chord').value = ''; calcB(); });
+['c-radius', 'c-dia', 'c-segs', 'c-spacing'].forEach(id => $(id).addEventListener('input', calcC));
+$('c-reset').addEventListener('click', () => { $('c-radius').value = "2' 0\""; $('c-dia').value = ''; $('c-segs').value = '8'; $('c-spacing').value = ''; calcC(); });
 
-/* init */
-buildJobsite();
+/* ===================== 10 Daily-Rotating Easter Eggs ===================== */
+const now = new Date();
+const todayEggIndex = ((Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000) % 10) + 10) % 10;
+const serialNum = todayEggIndex + 1;
+$('serial-text').textContent = 'CAL. SER. #' + (serialNum < 10 ? '0' : '') + serialNum + '/10';
+
+let eggHideTimer = null;
+let morseTimer = null;
+
+function showEgg(badge, html, autoMs) {
+  clearTimeout(eggHideTimer);
+  $('egg-badge').textContent = badge;
+  $('egg-body').innerHTML = html;
+  $('egg-overlay').hidden = false;
+  if (autoMs) eggHideTimer = setTimeout(() => { $('egg-overlay').hidden = true; }, autoMs);
+}
+$('egg-close').addEventListener('click', () => { clearTimeout(eggHideTimer); $('egg-overlay').hidden = true; });
+
+const EGGS = [
+  {
+    name: '3-4-5 Dead Square',
+    run() {
+      showEgg('EGG #01 · 3-4-5 DEAD SQUARE',
+        '<div class="egg-plaque">DEAD SQUARE · 90.000°</div>' +
+        '<div style="display:flex;align-items:center;gap:12px;margin-top:10px">' +
+          '<svg viewBox="0 0 60 60" width="52" height="52"><path d="M10 50V14l36 36z" fill="none" stroke="#d8b574" stroke-width="2.6"/><path d="M10 40h10v10" fill="none" stroke="#d8b574" stroke-width="1.8"/></svg>' +
+          '<div>Classic 3-4-5 machinist verification confirmed. Framing &amp; cabinet corners dead square.</div>' +
+        '</div>', 5500);
+    }
+  },
+  {
+    name: 'Starrett Vernier Glint',
+    run() {
+      const disp = $('oled-disp');
+      disp.classList.remove('vernier-glint');
+      void disp.offsetWidth;
+      disp.classList.add('vernier-glint');
+      showEgg('EGG #02 · STARRETT VERNIER GLINT',
+        '<div class="egg-plaque">STARRETT GRADE · ±1/64"</div>' +
+        '<p style="margin:8px 0 0">Vernier optical sweep calibrated across all 64 ruler divisions.</p>', 4500);
+    }
+  },
+  {
+    name: 'Crown Spring Cheat Plaque',
+    run() {
+      showEgg('EGG #03 · CROWN SPRING CHEAT PLAQUE',
+        '<div class="egg-plaque">FLAT CROWN SAW SETTINGS</div>' +
+        '<table class="egg-table">' +
+          '<tr><td class="g">Spring Angle</td><td class="g">Miter</td><td class="g">Bevel</td></tr>' +
+          '<tr><td>38° / 52° (Std)</td><td>31.6°</td><td>33.9°</td></tr>' +
+          '<tr><td>45° / 45°</td><td>35.3°</td><td>30.0°</td></tr>' +
+        '</table>', 9000);
+    }
+  },
+  {
+    name: 'Tactical Morse Beacon',
+    run() {
+      clearTimeout(morseTimer);
+      const led = $('morse-led');
+      led.classList.add('active');
+      const seq = [1,1,0, 1,0, 1,0,1,0, 1,1,1,0]; // rhythmic brass pulse
+      let step = 0;
+      function tick() {
+        if (step >= seq.length) { led.classList.remove('lit', 'active'); return; }
+        led.classList.toggle('lit', seq[step] === 1);
+        step++;
+        morseTimer = setTimeout(tick, 180);
+      }
+      tick();
+      showEgg('EGG #04 · TACTICAL MORSE BEACON',
+        '<div class="egg-plaque">MEASURE TWICE</div>' +
+        '<div style="font-family:ui-monospace,monospace;font-size:11.5px;color:#d8b574;margin-top:8px;letter-spacing:0.08em">-- . .- ... ..- .-. .  /  - .-- .. -.-. .</div>', 5500);
+    }
+  },
+  {
+    name: 'Classic 5318008 Flip',
+    run() {
+      const disp = $('oled-disp');
+      disp.classList.add('flipped');
+      setTimeout(() => disp.classList.remove('flipped'), 3000);
+      showEgg('EGG #05 · JOBSITE CLASSIC',
+        '<div class="egg-plaque">JOBSITE CLASSIC · 5318008</div>' +
+        '<p style="margin:8px 0 0">OLED readout inverted 180° for 3 seconds. Every apprentice learns this one.</p>', 3500);
+    }
+  },
+  {
+    name: 'Drafting Blueprint Grid',
+    run() {
+      const on = root.getAttribute('data-blueprint') === '1';
+      if (on) root.removeAttribute('data-blueprint');
+      else root.setAttribute('data-blueprint', '1');
+      showEgg('EGG #06 · DRAFTING BLUEPRINT GRID',
+        '<div class="egg-plaque">ARCHITECTURAL GRID: ' + (on ? 'OFF' : 'ON') + '</div>' +
+        '<p style="margin:8px 0 0">16px / 80px drafting overlay ' + (on ? 'cleared.' : 'engaged behind gunmetal chassis.') + '</p>', 4000);
+    }
+  },
+  {
+    name: 'Master Craftsman Plaque',
+    run() {
+      showEgg('EGG #07 · MASTER CRAFTSMAN PLAQUE',
+        '<div class="egg-plaque">BUILT FOR BRYAN BUCHOLZ<br>BAY AREA FINISH CARPENTRY<br>CAL. #007</div>', 6500);
+    }
+  },
+  {
+    name: 'Archimedes Pi Compass',
+    run() {
+      showEgg('EGG #08 · ARCHIMEDES PI COMPASS',
+        '<div class="egg-plaque">CIRCUMFERENCE = π × D · ARCH MODE READY</div>' +
+        '<div style="display:flex;align-items:center;gap:12px;margin-top:8px">' +
+          '<svg viewBox="0 0 64 64" width="52" height="52"><circle cx="32" cy="32" r="22" fill="none" stroke="#d8b574" stroke-width="2" stroke-dasharray="4 3"/><path d="M32 10L20 52M32 10l12 42" stroke="#d8b574" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="14" r="3" fill="#d8b574"/></svg>' +
+          '<div>π = 3.14159265. Swipe to Page 3 for live blueprint arch &amp; miter geometry.</div>' +
+        '</div>', 5500);
+    }
+  },
+  {
+    name: '1/16" Machinist Decimal Card',
+    run() {
+      const rows = [];
+      for (let i = 1; i <= 15; i += 2) {
+        const a = i + '/16 = .' + (i * 625).toString().padStart(4, '0') + '"';
+        const b = i < 15 ? ((i + 1) + '/16 = .' + ((i + 1) * 625).toString().padStart(4, '0') + '"') : '16/16 = 1.0000"';
+        rows.push('<tr><td class="g">' + a + '</td><td>' + b + '</td></tr>');
+      }
+      showEgg('EGG #09 · 1/16" DECIMAL POCKET CARD', '<table class="egg-table">' + rows.join('') + '</table>', 10000);
+    }
+  },
+  {
+    name: 'Night-Ops Low-Light Mode',
+    run() {
+      const on = root.getAttribute('data-night-ops') === '1';
+      if (on) root.removeAttribute('data-night-ops');
+      else root.setAttribute('data-night-ops', '1');
+      showEgg('EGG #10 · NIGHT-OPS LOW-LIGHT MODE',
+        '<div class="egg-plaque">NIGHT-OPS RED-AMBER: ' + (on ? 'OFF' : 'ON') + '</div>' +
+        '<p style="margin:8px 0 0">Stealth tactical low-light instrument glow ' + (on ? 'disabled.' : 'active. Tap again to disable.') + '</p>', 4500);
+    }
+  }
+];
+
+function triggerEgg(idx) {
+  const i = ((idx % 10) + 10) % 10;
+  EGGS[i].run();
+}
+
+function buildVault() {
+  $('vault-list').innerHTML = EGGS.map((e, i) =>
+    '<button type="button" class="vault-item' + (i === todayEggIndex ? ' today' : '') + '" data-egg="' + i + '">' +
+      '<span>#' + (i + 1 < 10 ? '0' : '') + (i + 1) + ' · ' + esc(e.name) + '</span>' +
+      (i === todayEggIndex ? '<span class="vault-tag">TODAY</span>' : '<span style="color:var(--muted)">RUN</span>') +
+    '</button>'
+  ).join('');
+}
+function openVault() { buildVault(); $('egg-vault').hidden = false; }
+function closeVault() { $('egg-vault').hidden = true; }
+
+let tapCount = 0, tapTimer = null;
+$('serial-btn').addEventListener('click', () => {
+  tapCount++;
+  clearTimeout(tapTimer);
+  if (tapCount >= 3) {
+    tapCount = 0;
+    openVault();
+    return;
+  }
+  tapTimer = setTimeout(() => {
+    if (tapCount === 1 || tapCount === 2) triggerEgg(todayEggIndex);
+    tapCount = 0;
+  }, 320);
+});
+$('vault-close').addEventListener('click', closeVault);
+$('egg-vault').addEventListener('click', e => {
+  if (e.target === $('egg-vault')) return closeVault();
+  const b = e.target.closest('button[data-egg]');
+  if (b) { closeVault(); triggerEgg(+b.dataset.egg); }
+});
+
+window.JCEggs = { trigger: triggerEgg, openVault, closeVault, todayIndex: todayEggIndex, count: EGGS.length };
+
+/* ===================== Init ===================== */
+buildJobsiteDir();
 render();
-$('memflag').textContent = 'M ' + JC.formatLength(T.mem, T.mode);
 rtCalc();
+calcA();
+calcB();
+calcC();
 window.JCTest = { T, currentValue };
 })();
 

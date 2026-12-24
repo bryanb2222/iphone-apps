@@ -1,5 +1,5 @@
 // Offline cache for Bryan's Apps
-const CACHE = 'bryan-apps-v6';
+const CACHE = 'bryan-apps-v7';
 const FILES = [
   './', './index.html', './base.css', './store.js', './pwa-tools.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png', './favicon.ico',
