@@ -1,4 +1,4 @@
-const CACHE_NAME = 'inkbox-shell-v2';
+const CACHE_NAME = 'inkbox-shell-v3';
 const CACHE_PREFIX = 'inkbox-shell-';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon.svg'];
 
@@ -36,3 +36,4 @@ self.addEventListener('fetch', (event) => {
     }))
   );
 });
+self.addEventListener('message', (event) => { if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });

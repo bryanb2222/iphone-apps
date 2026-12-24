@@ -21,3 +21,10 @@ button.small{width:auto;display:inline-block;font-size:18px;padding:10px 14px;ma
 .muted{color:var(--muted)}
 .big{font-size:40px;font-weight:800;text-align:center;margin:10px 0}
 .status{font-size:16px;color:var(--muted);margin-top:10px}
+.tools .toolrow{display:flex;gap:8px;margin-top:8px}
+.tools .toolrow:first-child{margin-top:0}
+.tools button{margin:0;font-size:18px;padding:14px 8px;min-height:52px}
+.tools .status:empty,.wakebar .status:empty{display:none}
+[data-wake-toggle][aria-pressed="true"]{background:var(--ok);color:#08140c}
+.wakebar{margin-top:14px}
+.wakebar button{margin:0;font-size:18px;padding:14px;min-height:52px}

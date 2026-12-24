@@ -1,7 +1,7 @@
 // Offline cache for Bryan's Apps
-const CACHE = 'bryan-apps-v4';
+const CACHE = 'bryan-apps-v5';
 const FILES = [
-  './', './index.html', './base.css', './store.js', './manifest.webmanifest',
+  './', './index.html', './base.css', './store.js', './pwa-tools.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png', './favicon.ico',
   './apps/notes/index.html', './apps/jobs/index.html', './apps/calc/index.html',
   './apps/war-room/', './apps/war-room/index.html', './apps/war-room/manifest.json', './apps/war-room/sw.js',
@@ -17,3 +17,4 @@ self.addEventListener('fetch', e => {
     const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res;
   }).catch(() => caches.match(new URL('./index.html', self.registration.scope).href))));
 });
+self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });

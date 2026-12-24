@@ -32,6 +32,20 @@
   <a class="tile" href="./apps/simple-cyberchef/"><div class="ico">🔐</div><div><div class="name">Simple CyberChef</div><div class="desc">Offline Lock · Encode · Hash · Inspect</div></div></a>
   <a class="tile" href="./apps/field-toolkit/"><div class="ico">🧰</div><div><div class="name">Field Toolkit</div><div class="desc">Kiwix · Retichat · SigIDWiki</div></div></a>
 
+  <div class="card tools" aria-label="Phone tools">
+    <div class="toolrow">
+      <button type="button" class="secondary" id="exportJson">Export JSON</button>
+      <button type="button" class="secondary" id="importJson">Import JSON</button>
+    </div>
+    <div class="toolrow">
+      <button type="button" class="secondary" id="updateApp">Update</button>
+      <button type="button" class="secondary" data-wake-toggle aria-pressed="false">Screen Awake: OFF</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <p class="status" id="toolStatus" role="status" aria-live="polite"></p>
+    <p class="status" data-wake-status aria-live="polite"></p>
+  </div>
+
   <div class="card">
     <strong>Install on iPhone</strong>
     <p class="muted" style="margin:6px 0 0">Safari → Share → Add to Home Screen → Add.</p>
@@ -44,6 +58,99 @@ if ('serviceWorker' in navigator) {
     document.getElementById('offline').textContent = 'Works offline after first open.';
   }).catch(() => {}));
 }
+</script>
+<script src="pwa-tools.js"></script>
+<script>
+(function () {
+  var st = document.getElementById('toolStatus');
+  function say(m) { st.textContent = m; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // ---- Export JSON ----
+  document.getElementById('exportJson').addEventListener('click', function () {
+    try {
+      var data = {};
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); data[k] = localStorage.getItem(k); }
+      var now = new Date();
+      var payload = { version: 1, exportedAt: now.toISOString(), origin: location.origin, data: data };
+      var name = 'iphone-apps-backup-' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '.json';
+      var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      var n = Object.keys(data).length;
+      say('Exported ' + n + (n === 1 ? ' item' : ' items') + ' to ' + name + '.');
+    } catch (e) { say('Export failed.'); }
+  });
+
+  // ---- Import JSON ----
+  var fileInput = document.getElementById('importFile');
+  document.getElementById('importJson').addEventListener('click', function () { fileInput.value = ''; fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    f.text().then(function (txt) {
+      var obj;
+      try { obj = JSON.parse(txt); } catch (e) { say('Import failed: this is not a valid JSON file.'); return; }
+      if (!obj || typeof obj !== 'object' || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) {
+        say('Import failed: this is not a Bryan Apps backup.'); return;
+      }
+      var keys = Object.keys(obj.data), n = 0;
+      try {
+        keys.forEach(function (k) {
+          var v = obj.data[k];
+          if (v === null || v === undefined) return;
+          localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+          n++;
+        });
+      } catch (e) { say('Import stopped: the phone storage is full or blocked.'); return; }
+      say('Restored ' + n + (n === 1 ? ' item' : ' items') + '. Open Notes or Job Checklist again to see them.');
+    }).catch(function () { say('Import failed: could not read the file.'); });
+  });
+
+  // ---- Update ----
+  var upd = document.getElementById('updateApp');
+  var reloading = false, userUpdate = false;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!userUpdate || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+  }
+  function skip(w) { if (w) { say('Updating...'); try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} } }
+  upd.addEventListener('click', function () {
+    if (!('serviceWorker' in navigator)) { say('Up to date'); return; }
+    userUpdate = true;
+    say('Checking...');
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return navigator.serviceWorker.register('sw.js');
+      return reg.update().then(function () { return reg; });
+    }).then(function (reg) {
+      if (reg.waiting) { skip(reg.waiting); return; }
+      var done = false;
+      function finish() { if (done) return; done = true; if (!reloading && st.textContent !== 'Updating...') { say('Up to date'); userUpdate = false; } }
+      var w = reg.installing;
+      if (w) {
+        say('Updating...');
+        w.addEventListener('statechange', function () {
+          if (w.state === 'installed') { if (reg.waiting) skip(reg.waiting); }
+          if (w.state === 'activated') { done = true; }
+          if (w.state === 'redundant') { done = true; say('Update failed. Try again later.'); }
+        });
+        setTimeout(finish, 4000);
+        return;
+      }
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing; if (!nw) return;
+        say('Updating...');
+        nw.addEventListener('statechange', function () { if (nw.state === 'installed' && reg.waiting) skip(reg.waiting); });
+      });
+      setTimeout(function () { if (reg.waiting) { skip(reg.waiting); return; } finish(); }, 1500);
+    }).catch(function () { say('Update check failed. Check internet.'); userUpdate = false; });
+  });
+})();
 </script>
 </body>
 </html>

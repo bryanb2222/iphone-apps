@@ -1,4 +1,4 @@
-const CACHE = 'war-room-shell-v1';
+const CACHE = 'war-room-shell-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
@@ -28,3 +28,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+self.addEventListener('message', (event) => { if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });

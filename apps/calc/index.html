@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f1726">
 <title>Feet-Inch Calc</title>
 <link rel="icon" href="../../favicon.ico">
@@ -50,6 +51,10 @@
   <div class="card">
     <div class="result" id="res">—</div>
     <button id="clear" class="secondary">Clear</button>
+  </div>
+  <div class="wakebar">
+    <button type="button" class="secondary" data-wake-toggle aria-pressed="false">Screen Awake: OFF</button>
+    <p class="status" data-wake-status aria-live="polite"></p>
   </div>
 </div>
 <script>
@@ -110,5 +115,6 @@ $('plus').onclick = () => { op = '+'; $('plus').className = 'on'; $('minus').cla
 $('minus').onclick = () => { op = '-'; $('minus').className = 'on'; $('plus').className = 'secondary'; calc(); };
 $('clear').onclick = () => { ['f1','i1','f2','i2'].forEach(id => $(id).value = ''); $('n1').value = '0'; $('n2').value = '0'; $('res').textContent = '—'; };
 </script>
+<script src="../../pwa-tools.js"></script>
 </body>
 </html>

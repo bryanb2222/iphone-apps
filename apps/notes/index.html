@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f1726">
 <title>Notes</title>
 <link rel="icon" href="../../favicon.ico">
@@ -28,6 +29,10 @@
   </div>
   <div id="list"></div>
   <p class="status" id="count"></p>
+  <div class="wakebar">
+    <button type="button" class="secondary" data-wake-toggle aria-pressed="false">Screen Awake: OFF</button>
+    <p class="status" data-wake-status aria-live="polite"></p>
+  </div>
 </div>
 <script src="../../store.js"></script>
 <script>
@@ -59,5 +64,6 @@ $('save').onclick = () => {
 };
 render();
 </script>
+<script src="../../pwa-tools.js"></script>
 </body>
 </html>

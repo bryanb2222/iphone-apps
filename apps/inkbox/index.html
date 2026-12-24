@@ -61,6 +61,12 @@
   .frac button { min-height: 48px; border-radius: 12px; border: 1px solid #2a2a2a; background: #161616; color: #e6e6e6;
     font: inherit; font-size: 17px; font-weight: 600; padding: 0; }
   .frac button[aria-pressed="true"] { background: #f5f5f5; color: #0d0d0d; border-color: #f5f5f5; }
+  .wakebar { margin-top: 14px; text-align: center; }
+  .wakebar button { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid #2a2a2a; background: #1a1a1a; color: #f5f5f5;
+    font: inherit; font-size: 16px; font-weight: 600; }
+  .wakebar button[aria-pressed="true"] { background: #3fbf6f; color: #08140c; border-color: #3fbf6f; }
+  .wakebar p { margin: 6px 0 0; font-size: 14px; color: #9a9a9a; }
+  .wakebar p:empty { display: none; }
 </style>
 </head>
 <body>
@@ -98,6 +104,10 @@
       <div class="frac-lbl">Fraction (inches)</div>
       <div class="frac" id="frac" role="group" aria-label="Fraction"></div>
     </section>
+    <div class="wakebar">
+      <button type="button" data-wake-toggle aria-pressed="false">Screen Awake: OFF</button>
+      <p data-wake-status aria-live="polite"></p>
+    </div>
   </div>
 
   <script>
@@ -199,5 +209,58 @@
       });
     }
   </script>
+<script>
+// Shared phone tools for Bryan's Apps: Screen Awake (Wake Lock) toggle. Works offline.
+(function () {
+  var btn = document.querySelector('[data-wake-toggle]');
+  if (!btn) return;
+  var status = document.querySelector('[data-wake-status]');
+  var wanted = false;
+  var lock = null;
+
+  function paint() {
+    btn.setAttribute('aria-pressed', wanted ? 'true' : 'false');
+    btn.textContent = wanted ? 'Screen Awake: ON' : 'Screen Awake: OFF';
+  }
+  function say(msg) { if (status) status.textContent = msg; }
+
+  function acquire() {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+      wanted = false; paint();
+      say('This browser cannot keep the screen awake.');
+      return Promise.resolve();
+    }
+    return navigator.wakeLock.request('screen').then(function (l) {
+      lock = l;
+      l.addEventListener('release', function () { if (lock === l) lock = null; });
+      paint();
+      say('Screen stays awake.');
+    }).catch(function () {
+      wanted = false; lock = null; paint();
+      say('Screen Awake could not start.');
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    if (wanted) {
+      wanted = false;
+      var l = lock; lock = null;
+      if (l) { try { l.release().catch(function () {}); } catch (e) {} }
+      paint();
+      say('Screen Awake is off.');
+    } else {
+      wanted = true;
+      paint();
+      acquire();
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (wanted && document.visibilityState === 'visible' && !lock) acquire();
+  });
+
+  paint();
+})();
+</script>
 </body>
 </html>
